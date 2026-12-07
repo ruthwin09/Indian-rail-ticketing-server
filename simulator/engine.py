@@ -13,6 +13,7 @@ from dataclasses import asdict, dataclass, field
 from simulator.cache import (
     CacheHierarchy,
     CacheHierarchyConfig,
+    CacheLevel,
     CacheLevelConfig,
     ReplacementPolicy,
     WritePolicy,

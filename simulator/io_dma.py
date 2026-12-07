@@ -19,9 +19,9 @@ from simulator.exceptions import InvalidConfigurationError
 class IOConfig:
     transfer_size_bytes: int = 4096      # e.g. 4 KB seat-map page or PNR batch
     word_size_bytes: int = 4             # 32-bit bus width
-    interrupt_block_bytes: int = 64      # chunk size per IRQ in Interrupt-Driven I/O
+    interrupt_block_bytes: int = 128     # chunk size per IRQ in Interrupt-Driven I/O
     cpu_clock_ghz: float = 2.5
-    device_latency_cycles: int = 20      # storage controller prep latency per chunk/word
+    device_latency_cycles: int = 240     # storage controller prep latency per chunk
     poll_loop_cycles: int = 8            # CPU cycles per PIO status-register poll iteration
     cpu_copy_cycles_per_word: int = 2
     isr_overhead_cycles: int = 45        # Interrupt vector + register save/restore

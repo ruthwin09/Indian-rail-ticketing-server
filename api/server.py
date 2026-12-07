@@ -123,9 +123,9 @@ class FP32AluPayload(BaseModel):
 class IOPayload(BaseModel):
     transfer_size_bytes: int = 4096
     word_size_bytes: int = 4
-    interrupt_block_bytes: int = 64
+    interrupt_block_bytes: int = 128
     cpu_clock_ghz: float = 2.5
-    device_latency_cycles: int = 20
+    device_latency_cycles: int = 240
     poll_loop_cycles: int = 8
     cpu_copy_cycles_per_word: int = 2
     isr_overhead_cycles: int = 45
