@@ -25,46 +25,56 @@ export function renderPipelineDiagram(container, sim) {
       </marker>
     </defs>
 
-    <!-- Arrows -->
-    <line x1="158" y1="88" x2="205" y2="88" stroke="#6F4E37" stroke-width="2.5" marker-end="url(#arrow)"/>
-    <line x1="365" y1="88" x2="412" y2="88" stroke="#6F4E37" stroke-width="2.5" marker-end="url(#arrow)"/>
-    <line x1="572" y1="88" x2="619" y2="88" stroke="#6F4E37" stroke-width="2.5" marker-end="url(#arrow)"/>
-    <line x1="779" y1="88" x2="826" y2="88" stroke="#6F4E37" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <!-- Animated Data-Flow Arrows -->
+    <line x1="158" y1="88" x2="205" y2="88" stroke="#6F4E37" stroke-width="2.6" class="flow-line-anim" marker-end="url(#arrow)"/>
+    <line x1="365" y1="88" x2="412" y2="88" stroke="#6F4E37" stroke-width="2.6" class="flow-line-anim" marker-end="url(#arrow)"/>
+    <line x1="572" y1="88" x2="619" y2="88" stroke="#6F4E37" stroke-width="2.6" class="flow-line-anim" marker-end="url(#arrow)"/>
+    <line x1="779" y1="88" x2="826" y2="88" stroke="#6F4E37" stroke-width="2.6" class="flow-line-anim" marker-end="url(#arrow)"/>
 
     <!-- Node 1: CPU Cores -->
-    <rect x="12" y="34" width="146" height="108" rx="16" fill="url(#mochaGrad)" stroke="#E5E4E2" stroke-width="1.5"/>
-    <text x="85" y="64" text-anchor="middle" fill="#E5E4E2" font-size="13" font-weight="800">CPU CORES (${sim.parallel.num_cores})</text>
-    <text x="85" y="88" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">CPI ${k.cpi.toFixed(2)}</text>
-    <text x="85" y="112" text-anchor="middle" fill="#E6E0F0" font-size="11" font-weight="600">${sim.workload.total_requests} Mem Ops</text>
-    <text x="85" y="129" text-anchor="middle" fill="#E6E0F0" font-size="10.5">${sim.parallel.effective_speedup}x Speedup</text>
+    <g class="svg-node">
+      <rect x="12" y="34" width="146" height="108" rx="16" fill="url(#mochaGrad)" stroke="#E5E4E2" stroke-width="1.5"/>
+      <text x="85" y="64" text-anchor="middle" fill="#E5E4E2" font-size="13" font-weight="800">CPU CORES (${sim.parallel.num_cores})</text>
+      <text x="85" y="88" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">CPI ${k.cpi.toFixed(2)}</text>
+      <text x="85" y="112" text-anchor="middle" fill="#E6E0F0" font-size="11" font-weight="600">${sim.workload.total_requests} Mem Ops</text>
+      <text x="85" y="129" text-anchor="middle" fill="#E6E0F0" font-size="10.5">${sim.parallel.effective_speedup}x Speedup</text>
+    </g>
 
     <!-- Node 2: TLB & Page Table -->
-    <rect x="208" y="34" width="157" height="108" rx="16" fill="url(#glassNode)" stroke="#6F4E37" stroke-width="1.4"/>
-    <text x="286" y="60" text-anchor="middle" fill="#4A3222" font-size="12.5" font-weight="800">TLB + PAGING</text>
-    <text x="286" y="85" text-anchor="middle" fill="#2E6F5E" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">${(vm.tlb_hit_rate * 100).toFixed(1)}% TLB</text>
-    <text x="286" y="108" text-anchor="middle" fill="#6F4E37" font-size="11" font-weight="700">Faults: ${vm.page_faults} (${(vm.page_fault_rate * 100).toFixed(2)}%)</text>
-    <text x="286" y="127" text-anchor="middle" fill="#5C4B42" font-size="10.5">${vm.page_size_bytes}B Page · ${vm.page_replacement_policy}</text>
+    <g class="svg-node">
+      <rect x="208" y="34" width="157" height="108" rx="16" fill="url(#glassNode)" stroke="#6F4E37" stroke-width="1.4"/>
+      <text x="286" y="60" text-anchor="middle" fill="#4A3222" font-size="12.5" font-weight="800">TLB + PAGING</text>
+      <text x="286" y="85" text-anchor="middle" fill="#2E6F5E" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">${(vm.tlb_hit_rate * 100).toFixed(1)}% TLB</text>
+      <text x="286" y="108" text-anchor="middle" fill="#6F4E37" font-size="11" font-weight="700">Faults: ${vm.page_faults} (${(vm.page_fault_rate * 100).toFixed(2)}%)</text>
+      <text x="286" y="127" text-anchor="middle" fill="#5C4B42" font-size="10.5">${vm.page_size_bytes}B Page · ${vm.page_replacement_policy}</text>
+    </g>
 
     <!-- Node 3: L1 Cache -->
-    <rect x="415" y="34" width="157" height="108" rx="16" fill="url(#glassNode)" stroke="#6F4E37" stroke-width="1.4"/>
-    <text x="493" y="60" text-anchor="middle" fill="#4A3222" font-size="12.5" font-weight="800">L1 CACHE</text>
-    <text x="493" y="85" text-anchor="middle" fill="#2E6F5E" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">${(l1.hit_ratio * 100).toFixed(1)}% Hit</text>
-    <text x="493" y="108" text-anchor="middle" fill="#6F4E37" font-size="11" font-weight="700">${l1.size_bytes}B · ${l1.associativity}-way</text>
-    <text x="493" y="127" text-anchor="middle" fill="#5C4B42" font-size="10.5">${l1.replacement_policy} · ${l1.write_policy}</text>
+    <g class="svg-node">
+      <rect x="415" y="34" width="157" height="108" rx="16" fill="url(#glassNode)" stroke="#6F4E37" stroke-width="1.4"/>
+      <text x="493" y="60" text-anchor="middle" fill="#4A3222" font-size="12.5" font-weight="800">L1 CACHE</text>
+      <text x="493" y="85" text-anchor="middle" fill="#2E6F5E" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">${(l1.hit_ratio * 100).toFixed(1)}% Hit</text>
+      <text x="493" y="108" text-anchor="middle" fill="#6F4E37" font-size="11" font-weight="700">${l1.size_bytes}B · ${l1.associativity}-way</text>
+      <text x="493" y="127" text-anchor="middle" fill="#5C4B42" font-size="10.5">${l1.replacement_policy} · ${l1.write_policy}</text>
+    </g>
 
     <!-- Node 4: L2 Cache -->
-    <rect x="622" y="34" width="157" height="108" rx="16" fill="url(#glassNode)" stroke="#6F4E37" stroke-width="1.4"/>
-    <text x="700" y="60" text-anchor="middle" fill="#4A3222" font-size="12.5" font-weight="800">SHARED L2 CACHE</text>
-    <text x="700" y="85" text-anchor="middle" fill="#6F4E37" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">${l2HitStr}</text>
-    <text x="700" y="108" text-anchor="middle" fill="#6F4E37" font-size="11" font-weight="700">${l2SubStr}</text>
-    <text x="700" y="127" text-anchor="middle" fill="#5C4B42" font-size="10.5">AMAT: ${k.theoretical_amat_cycles.toFixed(2)} cyc</text>
+    <g class="svg-node">
+      <rect x="622" y="34" width="157" height="108" rx="16" fill="url(#glassNode)" stroke="#6F4E37" stroke-width="1.4"/>
+      <text x="700" y="60" text-anchor="middle" fill="#4A3222" font-size="12.5" font-weight="800">SHARED L2 CACHE</text>
+      <text x="700" y="85" text-anchor="middle" fill="#6F4E37" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">${l2HitStr}</text>
+      <text x="700" y="108" text-anchor="middle" fill="#6F4E37" font-size="11" font-weight="700">${l2SubStr}</text>
+      <text x="700" y="127" text-anchor="middle" fill="#5C4B42" font-size="10.5">AMAT: ${k.theoretical_amat_cycles.toFixed(2)} cyc</text>
+    </g>
 
     <!-- Node 5: Main Memory & DMA -->
-    <rect x="829" y="34" width="196" height="108" rx="16" fill="url(#glassNode)" stroke="#7A639E" stroke-width="1.6"/>
-    <text x="927" y="60" text-anchor="middle" fill="#3D2D5E" font-size="12.5" font-weight="800">DRAM + DMA NVMe</text>
-    <text x="927" y="85" text-anchor="middle" fill="#6F4E37" font-size="14.5" font-weight="800" font-family="JetBrains Mono, monospace">${sim.cache.main_memory_reads}R / ${sim.cache.main_memory_writes}W</text>
-    <text x="927" y="108" text-anchor="middle" fill="#2E6F5E" font-size="11" font-weight="700">DMA Saved: ${k.cpu_cycles_saved_by_dma.toLocaleString()} cyc</text>
-    <text x="927" y="127" text-anchor="middle" fill="#5C4B42" font-size="10.5">FP32 ALU · Fee &amp; Refund</text>
+    <g class="svg-node">
+      <rect x="829" y="34" width="196" height="108" rx="16" fill="url(#glassNode)" stroke="#7A639E" stroke-width="1.6"/>
+      <text x="927" y="60" text-anchor="middle" fill="#3D2D5E" font-size="12.5" font-weight="800">DRAM + DMA NVMe</text>
+      <text x="927" y="85" text-anchor="middle" fill="#6F4E37" font-size="14.5" font-weight="800" font-family="JetBrains Mono, monospace">${sim.cache.main_memory_reads}R / ${sim.cache.main_memory_writes}W</text>
+      <text x="927" y="108" text-anchor="middle" fill="#2E6F5E" font-size="11" font-weight="700">DMA Saved: ${k.cpu_cycles_saved_by_dma.toLocaleString()} cyc</text>
+      <text x="927" y="127" text-anchor="middle" fill="#5C4B42" font-size="10.5">FP32 ALU · Fee &amp; Refund</text>
+    </g>
   </svg>`;
 }
 
@@ -107,7 +117,7 @@ export function renderSweepChart(container, sweep) {
       const shortLbl = shortenLabel(p.label);
       return `
         <g>
-          <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="6" fill="rgba(111,78,55,0.78)" stroke="#4A3222" stroke-width="1"/>
+          <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="6" fill="rgba(111,78,55,0.78)" stroke="#4A3222" stroke-width="1" class="svg-bar"><title>${p.label}: ${hr.toFixed(2)}% L1 Hit Ratio</title></rect>
           <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#261810">${hr.toFixed(1)}%</text>
           <text x="${x + barW / 2}" y="${h - 24}" text-anchor="middle" font-size="10" font-weight="700" fill="#4A3222">${shortLbl}</text>
         </g>`;
@@ -129,7 +139,7 @@ export function renderSweepChart(container, sweep) {
       const val = Number(p[lineKey] || 0);
       const cy = padT + plotH - (val / maxLine) * plotH;
       return `
-        <circle cx="${cx}" cy="${cy}" r="5" fill="#E6E0F0" stroke="#7A639E" stroke-width="2.5"/>
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#E6E0F0" stroke="#7A639E" stroke-width="2.5" class="svg-dot"><title>${p.label}: ${val.toFixed(2)} ${lineLabel}</title></circle>
         <text x="${cx}" y="${cy - 10}" text-anchor="middle" font-size="10" font-weight="800" fill="#3D2D5E">${val.toFixed(2)}</text>`;
     })
     .join("");
@@ -166,7 +176,7 @@ export function renderThreeCsChart(container, cacheMetrics) {
                 <span class="mono">${it.value} misses (${pct}%)</span>
               </div>
               <div style="height:18px; background:rgba(255,255,255,0.55); border-radius:9px; overflow:hidden; border:1px solid rgba(111,78,55,0.18);">
-                <div style="width:${pct}%; height:100%; background:${it.color}; border-radius:9px;"></div>
+                <div class="progress-fill-anim" style="width:${pct}%; height:100%; background:${it.color}; border-radius:9px;"></div>
               </div>
             </div>`;
         })

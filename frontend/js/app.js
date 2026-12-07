@@ -306,8 +306,14 @@ function renderVirtualMemoryTab(sim) {
 
 function renderFp32BitRegister(title, decoded) {
   const [sStr, eStr, mStr] = decoded.binary_grouped.split(" | ");
-  const expCells = eStr.split("").map((b) => `<span class="bit-cell bit-exp">${b}</span>`).join("");
-  const mantCells = mStr.split("").map((b) => `<span class="bit-cell bit-mant">${b}</span>`).join("");
+  const expCells = eStr
+    .split("")
+    .map((b, i) => `<span class="bit-cell bit-exp" title="Bit ${30 - i} (Exp[${7 - i}]) = ${b}">${b}</span>`)
+    .join("");
+  const mantCells = mStr
+    .split("")
+    .map((b, i) => `<span class="bit-cell bit-mant" title="Bit ${22 - i} (Mant[${22 - i}]) = ${b}">${b}</span>`)
+    .join("");
 
   return `
     <div class="glass-subcard" style="padding:14px 16px; margin-bottom:12px;">
@@ -318,7 +324,7 @@ function renderFp32BitRegister(title, decoded) {
       <div class="fp32-bits-row">
         <div class="fp32-group">
           <span class="fp32-group-label">Sign (1b)</span>
-          <div class="bit-cells"><span class="bit-cell bit-sign">${sStr}</span></div>
+          <div class="bit-cells"><span class="bit-cell bit-sign" title="Bit 31 (Sign) = ${sStr}">${sStr}</span></div>
         </div>
         <div class="fp32-group">
           <span class="fp32-group-label">Exponent (8b, Bias 127)</span>
@@ -605,8 +611,23 @@ function wireEvents() {
 
   document.getElementById("btn-toggle-config").addEventListener("click", () => {
     const drawer = document.getElementById("config-drawer");
-    drawer.style.display = drawer.style.display === "none" ? "block" : "none";
+    drawer.classList.toggle("open");
   });
+
+  // Cursor-tracking frosted glass specular sheen across panels & subcards
+  let rafPending = false;
+  document.addEventListener("mousemove", (e) => {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => {
+      rafPending = false;
+      const target = e.target?.closest?.(".glass-panel, .glass-subcard");
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      target.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
+  }, { passive: true });
 
   document.querySelectorAll(".preset-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
