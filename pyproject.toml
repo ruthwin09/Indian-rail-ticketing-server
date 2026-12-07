@@ -1,0 +1,9 @@
+[project]
+name = "indian-rail-ticketing-coa-sim"
+version = "1.0.0"
+description = "Simulation and Evaluation of Cache-Memory Hierarchy and Interfacing for Indian Rail Ticketing Servers (COA PBL - UE25CS2302)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
