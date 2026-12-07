@@ -1,0 +1,44 @@
+{
+  "name": "IRCTC Cache Tag Comparator (4-Bit XNOR + Valid AND)",
+  "timePeriod": 500,
+  "clockEnabled": false,
+  "projectId": "irctc-tag-comparator-01",
+  "focussedCircuit": 1001,
+  "orderedTabs": [1001],
+  "scopes": [
+    {
+      "layout": { "width": 100, "height": 100, "title_x": 50, "title_y": 13, "titleEnabled": true },
+      "id": 1001,
+      "name": "TagComparator4Bit",
+      "allNodes": [
+        { "x": 120, "y": 100, "type": 1, "bitWidth": 4, "label": "CPU_TAG", "connections": [2] },
+        { "x": 120, "y": 160, "type": 1, "bitWidth": 4, "label": "WAY_TAG", "connections": [3] },
+        { "x": 120, "y": 230, "type": 1, "bitWidth": 1, "label": "VALID_BIT", "connections": [6] },
+        { "x": 260, "y": 130, "type": 0, "bitWidth": 4, "label": "XNOR_EQ", "connections": [4, 5] },
+        { "x": 380, "y": 180, "type": 0, "bitWidth": 1, "label": "AND_HIT", "connections": [7] },
+        { "x": 490, "y": 180, "type": 2, "bitWidth": 1, "label": "CACHE_HIT", "connections": [] }
+      ],
+      "Input": [
+        { "x": 120, "y": 100, "direction": "RIGHT", "bitWidth": 4, "label": "CPU_TAG" },
+        { "x": 120, "y": 160, "direction": "RIGHT", "bitWidth": 4, "label": "WAY_TAG" },
+        { "x": 120, "y": 230, "direction": "RIGHT", "bitWidth": 1, "label": "VALID_BIT" }
+      ],
+      "Output": [
+        { "x": 490, "y": 180, "direction": "LEFT", "bitWidth": 1, "label": "CACHE_HIT" }
+      ],
+      "XnorGate": [
+        { "x": 260, "y": 130, "direction": "RIGHT", "bitWidth": 4, "inputSize": 2 }
+      ],
+      "AndGate": [
+        { "x": 380, "y": 180, "direction": "RIGHT", "bitWidth": 1, "inputSize": 2 }
+      ],
+      "wires": [
+        [120, 100, 235, 120],
+        [120, 160, 235, 140],
+        [285, 130, 355, 170],
+        [120, 230, 355, 190],
+        [405, 180, 490, 180]
+      ]
+    }
+  ]
+}

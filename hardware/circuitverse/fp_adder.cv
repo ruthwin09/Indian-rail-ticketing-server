@@ -1,0 +1,29 @@
+{
+  "name": "IEEE 754 Single-Precision FP Adder Datapath",
+  "timePeriod": 500,
+  "clockEnabled": false,
+  "projectId": "irctc-fp32-adder-02",
+  "focussedCircuit": 2001,
+  "orderedTabs": [2001],
+  "scopes": [
+    {
+      "layout": { "width": 120, "height": 120, "title_x": 60, "title_y": 13, "titleEnabled": true },
+      "id": 2001,
+      "name": "FP32_Adder_Block",
+      "Input": [
+        { "x": 100, "y": 100, "direction": "RIGHT", "bitWidth": 8, "label": "EXP_A" },
+        { "x": 100, "y": 150, "direction": "RIGHT", "bitWidth": 8, "label": "EXP_B" },
+        { "x": 100, "y": 230, "direction": "RIGHT", "bitWidth": 8, "label": "MANT_A" },
+        { "x": 100, "y": 280, "direction": "RIGHT", "bitWidth": 8, "label": "MANT_B" }
+      ],
+      "Adder": [
+        { "x": 260, "y": 125, "direction": "RIGHT", "bitWidth": 8, "label": "EXP_DIFF" },
+        { "x": 380, "y": 255, "direction": "RIGHT", "bitWidth": 8, "label": "MANT_SUM" }
+      ],
+      "Output": [
+        { "x": 520, "y": 125, "direction": "LEFT", "bitWidth": 8, "label": "EXP_OUT" },
+        { "x": 520, "y": 255, "direction": "LEFT", "bitWidth": 8, "label": "MANT_OUT" }
+      ]
+    }
+  ]
+}

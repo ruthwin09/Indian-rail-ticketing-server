@@ -1,0 +1,32 @@
+{
+  "name": "DMA Controller Bus Arbitration & Counter Control",
+  "timePeriod": 500,
+  "clockEnabled": true,
+  "projectId": "irctc-dma-controller-03",
+  "focussedCircuit": 3001,
+  "orderedTabs": [3001],
+  "scopes": [
+    {
+      "layout": { "width": 120, "height": 120, "title_x": 60, "title_y": 13, "titleEnabled": true },
+      "id": 3001,
+      "name": "DMA_Bus_Control",
+      "Input": [
+        { "x": 100, "y": 100, "direction": "RIGHT", "bitWidth": 1, "label": "START_XFER" },
+        { "x": 100, "y": 160, "direction": "RIGHT", "bitWidth": 1, "label": "BUS_GRANT" },
+        { "x": 100, "y": 220, "direction": "RIGHT", "bitWidth": 1, "label": "BCR_ZERO" }
+      ],
+      "NotGate": [
+        { "x": 210, "y": 220, "direction": "RIGHT", "bitWidth": 1 }
+      ],
+      "AndGate": [
+        { "x": 330, "y": 130, "direction": "RIGHT", "bitWidth": 1, "inputSize": 2, "label": "BUS_REQ_GATE" },
+        { "x": 450, "y": 160, "direction": "RIGHT", "bitWidth": 1, "inputSize": 2, "label": "DMA_ACTIVE_GATE" }
+      ],
+      "Output": [
+        { "x": 560, "y": 130, "direction": "LEFT", "bitWidth": 1, "label": "BUS_REQ" },
+        { "x": 560, "y": 160, "direction": "LEFT", "bitWidth": 1, "label": "DMA_WR_EN" },
+        { "x": 560, "y": 220, "direction": "LEFT", "bitWidth": 1, "label": "IRQ_DONE" }
+      ]
+    }
+  ]
+}
