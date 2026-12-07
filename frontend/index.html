@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Rail Ticketing Server — COA Memory Subsystem Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/glass.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="glass-panel top-header">
+      <div class="brand-group">
+        <div class="brand-emblem">IR</div>
+        <div class="brand-title">
+          <h1>Indian Rail Ticketing Server — COA Simulation Testbed</h1>
+          <p>Cache Hierarchy (L1/L2) · Virtual Memory &amp; TLB · IEEE 754 Fee ALU · DMA I/O · Multi-Core Contention</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-pill"><span class="status-dot"></span> UE25CS2302 · GM University</span>
+        <button id="btn-run-sim" class="btn-primary">Run Full Simulation</button>
+      </div>
+    </header>
+
+    <!-- Error / Exception Banner -->
+    <div id="error-banner" class="error-banner" role="alert">
+      <span id="error-text"></span>
+      <button id="btn-dismiss-error" class="btn-secondary">Dismiss</button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="glass-panel nav-tabs" aria-label="Simulator Modules">
+      <button class="nav-tab active" data-tab="overview">Overview &amp; Pipeline</button>
+      <button class="nav-tab" data-tab="cache">Cache &amp; Design Sweeps</button>
+      <button class="nav-tab" data-tab="vm">Virtual Memory &amp; TLB</button>
+      <button class="nav-tab" data-tab="ieee754">IEEE 754 Fee ALU</button>
+      <button class="nav-tab" data-tab="iodma">I/O, DMA &amp; Parallel Cores</button>
+      <button class="nav-tab" data-tab="hardware">CircuitVerse &amp; Assembly</button>
+    </nav>
+
+    <!-- Preset & Parameter Configurator -->
+    <section class="glass-panel preset-strip">
+      <div class="preset-buttons">
+        <span class="section-sub" style="margin-right: 6px; align-self: center;">Scenarios:</span>
+        <button class="btn-secondary preset-btn" data-preset="normal">Normal Booking Window</button>
+        <button class="btn-secondary preset-btn" data-preset="peak_tatkal">10 AM Tatkal Surge</button>
+        <button class="btn-secondary preset-btn" data-preset="thrashing">Low-RAM Thrashing Stress</button>
+        <button class="btn-secondary preset-btn" data-preset="optimal">8-Way Optimal Server</button>
+      </div>
+      <button id="btn-toggle-config" class="btn-secondary">Toggle Parameters</button>
+    </section>
+
+    <section id="config-drawer" class="glass-panel section-card" style="display: none;">
+      <div class="section-header">
+        <div>
+          <h2>Memory Subsystem &amp; Workload Parameters</h2>
+          <span class="section-sub">Modify any parameter and click Run Full Simulation (invalid powers-of-2 or bounds trigger exception handler)</span>
+        </div>
+        <button id="btn-test-invalid-cfg" class="btn-danger-soft">Test Invalid Config Exception</button>
+      </div>
+      <div class="config-grid">
+        <div class="field">
+          <label for="cfg-workload-mode">Workload Mode</label>
+          <select id="cfg-workload-mode">
+            <option value="peak_tatkal">Peak Tatkal Surge</option>
+            <option value="normal">Normal Booking</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfg-num-requests">Trace Requests</label>
+          <input id="cfg-num-requests" type="number" value="2000" min="100" max="50000" step="500" />
+        </div>
+        <div class="field">
+          <label for="cfg-locality">Locality (0–1)</label>
+          <input id="cfg-locality" type="number" value="0.80" min="0" max="1" step="0.05" />
+        </div>
+        <div class="field">
+          <label for="cfg-num-cores">CPU Cores (1–16)</label>
+          <input id="cfg-num-cores" type="number" value="4" min="1" max="16" />
+        </div>
+
+        <div class="field">
+          <label for="cfg-l1-size">L1 Size (Bytes)</label>
+          <input id="cfg-l1-size" type="number" value="2048" />
+        </div>
+        <div class="field">
+          <label for="cfg-l1-block">Block Size (Bytes)</label>
+          <input id="cfg-l1-block" type="number" value="64" />
+        </div>
+        <div class="field">
+          <label for="cfg-l1-assoc">L1 Associativity</label>
+          <input id="cfg-l1-assoc" type="number" value="4" />
+        </div>
+        <div class="field">
+          <label for="cfg-l1-policy">L1 Replacement</label>
+          <select id="cfg-l1-policy">
+            <option value="LRU">LRU</option>
+            <option value="FIFO">FIFO</option>
+            <option value="Random">Random</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfg-l1-write">L1 Write Policy</label>
+          <select id="cfg-l1-write">
+            <option value="write-back">Write-Back</option>
+            <option value="write-through">Write-Through</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="cfg-l2-enabled">L2 Cache</label>
+          <select id="cfg-l2-enabled">
+            <option value="true">Enabled</option>
+            <option value="false">Disabled (L1 Only)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfg-l2-size">L2 Size (Bytes)</label>
+          <input id="cfg-l2-size" type="number" value="16384" />
+        </div>
+        <div class="field">
+          <label for="cfg-l2-assoc">L2 Associativity</label>
+          <input id="cfg-l2-assoc" type="number" value="8" />
+        </div>
+
+        <div class="field">
+          <label for="cfg-ram-bytes">Physical RAM (Bytes)</label>
+          <input id="cfg-ram-bytes" type="number" value="262144" />
+        </div>
+        <div class="field">
+          <label for="cfg-page-size">Page Size (Bytes)</label>
+          <input id="cfg-page-size" type="number" value="4096" />
+        </div>
+        <div class="field">
+          <label for="cfg-tlb-entries">TLB Entries</label>
+          <input id="cfg-tlb-entries" type="number" value="16" />
+        </div>
+        <div class="field">
+          <label for="cfg-page-policy">Page Replacement</label>
+          <select id="cfg-page-policy">
+            <option value="LRU">LRU</option>
+            <option value="FIFO">FIFO</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW -->
+    <main id="tab-overview" class="tab-view active">
+      <div id="kpi-grid" class="kpi-grid"></div>
+
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h2>End-to-End Memory Hierarchy Flow</h2>
+            <span class="section-sub">Live hit ratios, AMAT, TLB translation, and DMA offload paths for the active workload</span>
+          </div>
+          <span id="workload-pill" class="badge-pill">Peak Tatkal</span>
+        </div>
+        <div id="pipeline-diagram" class="chart-box"></div>
+      </section>
+
+      <div class="two-col">
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <h3>Workload Access Distribution</h3>
+            <span class="section-sub">Hot trains, seat maps, PNR enquiries, booking commits</span>
+          </div>
+          <div id="workload-summary-box"></div>
+        </section>
+
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <h3>Hierarchy Latency &amp; AMAT Breakdown</h3>
+            <span class="section-sub">Theoretical formula vs cycle-accurate simulated AMAT</span>
+          </div>
+          <div id="amat-summary-box"></div>
+        </section>
+      </div>
+
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h3>Step-by-Step Request Trace (First 40 Accesses)</h3>
+            <span class="section-sub">VA &rarr; VPN &rarr; TLB/Page Table &rarr; Physical Address &rarr; L1/L2 Cache resolution</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="glass-table" id="trace-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Core</th>
+                <th>Op</th>
+                <th>Category</th>
+                <th>Train</th>
+                <th>Virtual Addr</th>
+                <th>TLB</th>
+                <th>Page Fault</th>
+                <th>Physical Addr</th>
+                <th>L1</th>
+                <th>L2</th>
+                <th>Resolved</th>
+                <th>Cycles</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: CACHE & SWEEPS -->
+    <main id="tab-cache" class="tab-view">
+      <div class="two-col">
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <div>
+              <h2>Design Evaluation Sweep</h2>
+              <span class="section-sub">Quantitative parameter sensitivity under Indian Rail workload</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="sweep-axis" class="btn-secondary">
+                <option value="associativity">Sweep: Associativity (1-way to Full)</option>
+                <option value="l1_size">Sweep: L1 Cache Size</option>
+                <option value="block_size">Sweep: Block Size</option>
+                <option value="replacement_policy">Sweep: LRU vs FIFO vs Random</option>
+                <option value="num_cores">Sweep: Parallel Cores (1–12)</option>
+              </select>
+              <button id="btn-run-sweep" class="btn-primary">Run Sweep</button>
+            </div>
+          </div>
+          <div id="sweep-chart" class="chart-box"></div>
+        </section>
+
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <div>
+              <h2>3Cs Cache Miss Classification</h2>
+              <span class="section-sub">Compulsory (Cold) · Capacity · Conflict misses</span>
+            </div>
+          </div>
+          <div id="three-cs-chart" class="chart-box"></div>
+        </section>
+      </div>
+
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h2>Live L1 Cache Set &amp; Way Matrix</h2>
+            <span class="section-sub">Post-simulation valid bits, dirty bits, tags, and block addresses (first 16 sets)</span>
+          </div>
+        </div>
+        <div id="l1-matrix" class="cache-matrix"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: VIRTUAL MEMORY -->
+    <main id="tab-vm" class="tab-view">
+      <div id="vm-kpis" class="kpi-grid"></div>
+      <div class="two-col">
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <div>
+              <h3>TLB (Translation Lookaside Buffer) State</h3>
+              <span class="section-sub">Associative VPN &rarr; PFN fast-path cache</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="glass-table" id="tlb-table">
+              <thead>
+                <tr><th>Set</th><th>Way</th><th>Valid</th><th>VPN</th><th>PFN</th><th>Dirty</th><th>Last Tick</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="glass-panel section-card">
+          <div class="section-header">
+            <div>
+              <h3>Page Table Entries (First 24 VPNs)</h3>
+              <span class="section-sub">Valid, Dirty, Referenced bits &amp; physical frame allocations</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="glass-table" id="pt-table">
+              <thead>
+                <tr><th>VPN</th><th>PFN</th><th>Valid</th><th>Dirty</th><th>Ref</th><th>Loaded</th><th>Last Used</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 4: IEEE 754 FEE ALU -->
+    <main id="tab-ieee754" class="tab-view">
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h2>Indian Rail Fee, GST, Tatkal &amp; Refund — IEEE 754 FP32 Processor</h2>
+            <span class="section-sub">Bit-level Sign | Exponent (8-bit, bias 127) | Mantissa (23-bit) arithmetic &amp; rounding-error comparison</span>
+          </div>
+          <button id="btn-calc-fare" class="btn-primary">Compute IEEE 754 Fare</button>
+        </div>
+        <div class="config-grid" style="margin-bottom: 16px;">
+          <div class="field">
+            <label for="fp-base-fare">Base Fare (INR)</label>
+            <input id="fp-base-fare" type="number" step="0.01" value="1450.75" />
+          </div>
+          <div class="field">
+            <label for="fp-class">Train Class</label>
+            <select id="fp-class">
+              <option value="3A">AC 3 Tier (3A · 5% GST)</option>
+              <option value="2A">AC 2 Tier (2A · 5% GST)</option>
+              <option value="1A">AC First Class (1A · 5% GST)</option>
+              <option value="SL">Sleeper (SL · 0% GST)</option>
+              <option value="CC">Chair Car (CC · 5% GST)</option>
+              <option value="EC">Exec Chair (EC · 5% GST)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fp-passengers">Passengers</label>
+            <input id="fp-passengers" type="number" min="1" max="6" value="2" />
+          </div>
+          <div class="field">
+            <label for="fp-tatkal">Tatkal Quota</label>
+            <select id="fp-tatkal">
+              <option value="true">Yes (Tatkal Surcharge)</option>
+              <option value="false">No (General Quota)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fp-cancel-hrs">Cancel Hours Prior</label>
+            <input id="fp-cancel-hrs" type="number" step="1" value="24" />
+          </div>
+          <div class="field">
+            <label for="fp-rounding">Rounding Mode</label>
+            <select id="fp-rounding">
+              <option value="round_nearest_even">Round Nearest Even</option>
+              <option value="round_toward_zero">Toward Zero (Truncate)</option>
+              <option value="round_toward_pos_inf">Toward +Infinity</option>
+              <option value="round_toward_neg_inf">Toward -Infinity</option>
+            </select>
+          </div>
+        </div>
+        <div id="fp-fare-output"></div>
+      </section>
+
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h3>Interactive Raw IEEE 754 FP32 ALU &amp; Exception Trap Lab</h3>
+            <span class="section-sub">Test bit-level arithmetic and hardware exception traps (Overflow, Underflow, Div-by-Zero, NaN)</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button class="btn-danger-soft fp-trap-btn" data-a="3.4e38" data-b="10" data-op="mul">Trigger Overflow</button>
+            <button class="btn-danger-soft fp-trap-btn" data-a="1e-38" data-b="1e6" data-op="div">Trigger Underflow</button>
+            <button class="btn-danger-soft fp-trap-btn" data-a="1450.75" data-b="0" data-op="div">Trigger Div/0</button>
+            <button class="btn-danger-soft fp-trap-btn" data-a="0" data-b="0" data-op="div">Trigger NaN (0/0)</button>
+          </div>
+        </div>
+        <div class="config-grid" style="margin-bottom: 14px;">
+          <div class="field"><label for="alu-a">Operand A</label><input id="alu-a" type="number" step="any" value="1450.75" /></div>
+          <div class="field"><label for="alu-op">Operation</label>
+            <select id="alu-op">
+              <option value="add">ADD (+)</option>
+              <option value="sub">SUB (-)</option>
+              <option value="mul" selected>MUL (*)</option>
+              <option value="div">DIV (/)</option>
+            </select>
+          </div>
+          <div class="field"><label for="alu-b">Operand B</label><input id="alu-b" type="number" step="any" value="0.05" /></div>
+          <div class="field" style="justify-content: flex-end;">
+            <button id="btn-run-alu" class="btn-primary">Execute FP32 ALU</button>
+          </div>
+        </div>
+        <div id="alu-output"></div>
+      </section>
+    </main>
+
+    <!-- TAB 5: I/O, DMA & PARALLEL CORES -->
+    <main id="tab-iodma" class="tab-view">
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h2>I/O Interfacing &amp; DMA Storage Controller Comparison</h2>
+            <span class="section-sub">Programmed I/O (PIO) vs Interrupt-Driven I/O vs DMA Burst &amp; Cycle-Stealing</span>
+          </div>
+          <button id="btn-run-io" class="btn-primary">Simulate I/O Transfer</button>
+        </div>
+        <div class="config-grid" style="margin-bottom: 16px;">
+          <div class="field"><label for="io-size">Transfer Size (Bytes)</label><input id="io-size" type="number" value="4096" step="512" /></div>
+          <div class="field"><label for="io-chunk">IRQ Chunk (Bytes)</label><input id="io-chunk" type="number" value="64" step="16" /></div>
+          <div class="field"><label for="io-dev-lat">Device Latency (Cyc)</label><input id="io-dev-lat" type="number" value="20" /></div>
+          <div class="field"><label for="io-isr">ISR Overhead (Cyc)</label><input id="io-isr" type="number" value="45" /></div>
+          <div class="field"><label for="io-clock">CPU Clock (GHz)</label><input id="io-clock" type="number" step="0.1" value="2.5" /></div>
+        </div>
+        <div id="io-comparison-output"></div>
+      </section>
+
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h2>Multi-Core Parallel Booking &amp; Cache Coherence</h2>
+            <span class="section-sub">Private L1 MESI invalidations, shared L2 contention, and per-core CPI</span>
+          </div>
+        </div>
+        <div id="parallel-output"></div>
+      </section>
+    </main>
+
+    <!-- TAB 6: HARDWARE & ASSEMBLY -->
+    <main id="tab-hardware" class="tab-view">
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h2>Interactive CircuitVerse Tag Comparator Simulator</h2>
+            <span class="section-sub">Live gate-level simulation of XNOR tag comparators, Valid AND gates, and Hit OR gate</span>
+          </div>
+          <button id="btn-run-tagcmp" class="btn-primary">Evaluate Logic Gates</button>
+        </div>
+        <div class="config-grid" style="margin-bottom: 16px;">
+          <div class="field"><label for="hw-addr">24-bit Address (Hex)</label><input id="hw-addr" type="text" value="0x041248" /></div>
+          <div class="field"><label for="hw-way0-tag">Way 0 Stored Tag (Hex)</label><input id="hw-way0-tag" type="text" value="0x80" /></div>
+          <div class="field"><label for="hw-way1-tag">Way 1 Stored Tag (Hex)</label><input id="hw-way1-tag" type="text" value="0x82" /></div>
+          <div class="field"><label for="hw-way1-valid">Way 1 Valid Bit</label>
+            <select id="hw-way1-valid"><option value="1">1 (Valid)</option><option value="0">0 (Invalid)</option></select>
+          </div>
+        </div>
+        <div id="tagcmp-output" class="chart-box"></div>
+      </section>
+
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h2>CircuitVerse (.cv), CPUlator ARMv7 Assembly (.s) &amp; Tinkercad (.ino) Artifacts</h2>
+            <span class="section-sub">Ready-to-import hardware circuits and assembly programs included in the repository</span>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;" id="artifact-tabs"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span id="artifact-meta" class="section-sub mono"></span>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-copy-artifact" class="btn-secondary">Copy Code</button>
+            <button id="btn-dl-artifact" class="btn-secondary">Download File</button>
+          </div>
+        </div>
+        <pre id="artifact-code" class="code-viewer"></pre>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
