@@ -388,7 +388,9 @@ function renderIODMAComparison(ioRes) {
           const segs = m.timeline
             .map((t) => {
               const p = ((t.cycles / m.total_transfer_cycles) * 100).toFixed(1);
-              return `<div class="tl-seg actor-${t.actor}" style="width:${p}%" title="${t.phase}: ${t.cycles} cyc">${Number(p) > 10 ? t.phase : ""}</div>`;
+              const pctNum = Number(p);
+              const labelText = pctNum >= 24 ? t.phase : pctNum >= 12 ? t.phase.split(" ")[0] : "";
+              return `<div class="tl-seg actor-${t.actor}" style="width:${p}%" title="${t.phase}: ${t.cycles} cyc">${labelText}</div>`;
             })
             .join("");
           return `

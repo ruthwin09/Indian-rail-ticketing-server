@@ -92,17 +92,24 @@ export function renderSweepChart(container, sweep) {
   const stepX = plotW / pts.length;
   const barW = Math.min(44, stepX * 0.55);
 
+  const shortenLabel = (lbl) =>
+    String(lbl)
+      .replace("-Way Set-Associative", "-Way")
+      .replace("Direct-Mapped", "Direct")
+      .replace("Fully-Associative", "Full-Assoc");
+
   const bars = pts
     .map((p, i) => {
       const hr = (p.l1_hit_ratio || 0) * 100;
       const bh = (hr / 100) * plotH;
       const x = padL + i * stepX + (stepX - barW) / 2;
       const y = padT + plotH - bh;
+      const shortLbl = shortenLabel(p.label);
       return `
         <g>
           <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="6" fill="rgba(111,78,55,0.78)" stroke="#4A3222" stroke-width="1"/>
           <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#261810">${hr.toFixed(1)}%</text>
-          <text x="${x + barW / 2}" y="${h - 24}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4A3222">${p.label}</text>
+          <text x="${x + barW / 2}" y="${h - 24}" text-anchor="middle" font-size="10" font-weight="700" fill="#4A3222">${shortLbl}</text>
         </g>`;
     })
     .join("");
