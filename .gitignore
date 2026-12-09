@@ -22,3 +22,6 @@ Thumbs.db
 # Generated outputs
 *.log
 exports/
+data/*.db
+data/*.db-wal
+data/*.db-shm
