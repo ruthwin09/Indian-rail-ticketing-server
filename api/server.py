@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
@@ -47,10 +48,17 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = ROOT_DIR / "frontend"
 HARDWARE_DIR = ROOT_DIR / "hardware"
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+
 app = FastAPI(
     title="Indian Rail Ticketing Platform & COA Memory Simulator",
     description="Production-grade Indian Rail Ticketing & Payment Portal powered by a live COA Cache, VM/TLB, IEEE 754 FP32 & DMA Simulation Engine (UE25CS2302)",
     version="2.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -59,11 +67,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.on_event("startup")
-def on_startup() -> None:
-    init_db()
 
 
 @app.exception_handler(TicketingError)
