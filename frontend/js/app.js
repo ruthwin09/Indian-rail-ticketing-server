@@ -5,6 +5,7 @@ import {
   renderTagComparatorCircuit,
   renderThreeCsChart,
 } from "./charts.js";
+import { initRailPortal, loadBookingsList } from "./rail_portal.js";
 
 const PRESETS = {
   normal: {
@@ -599,14 +600,72 @@ async function loadArtifacts() {
   }
 }
 
+function renderLiveTelemetry(t) {
+  if (!t) return;
+  const pill = document.getElementById("live-telemetry-pill");
+  if (pill) {
+    pill.innerHTML = `<span class="status-dot"></span> L1: ${(t.l1_hit_ratio * 100).toFixed(1)}% · TLB: ${(t.tlb_hit_rate * 100).toFixed(1)}% · DMA: ${t.dma_cycles_saved_total.toLocaleString()} cyc`;
+  }
+
+  const panel = document.getElementById("live-telemetry-panel");
+  if (!panel) return;
+  const events = t.recent_events || [];
+  panel.innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:14px;">
+      <div class="glass-subcard kpi-card"><div class="kpi-label">Live Portal Actions</div><div class="kpi-value">${t.total_portal_events}</div><div class="kpi-detail">${t.total_memory_accesses} Memory Probes</div></div>
+      <div class="glass-subcard kpi-card"><div class="kpi-label">Live L1 Hit Ratio</div><div class="kpi-value">${(t.l1_hit_ratio * 100).toFixed(2)}%</div><div class="kpi-detail">L2 Hit: ${(t.l2_hit_ratio * 100).toFixed(2)}% · AMAT ${t.theoretical_amat_cycles.toFixed(2)}</div></div>
+      <div class="glass-subcard kpi-card"><div class="kpi-label">Live TLB Hit Rate</div><div class="kpi-value">${(t.tlb_hit_rate * 100).toFixed(2)}%</div><div class="kpi-detail">Page Faults: ${t.page_faults}</div></div>
+      <div class="glass-subcard kpi-card"><div class="kpi-label">DMA + FP32 Offload</div><div class="kpi-value">${t.dma_cycles_saved_total.toLocaleString()} cyc</div><div class="kpi-detail">FP32 ALU: ${t.fp32_alu_cycles_total} cycles</div></div>
+    </div>
+    ${events.length ? `
+    <div class="table-wrap">
+      <table class="glass-table">
+        <thead><tr><th>Time</th><th>Portal Action</th><th>Segment</th><th>Op</th><th>Probes</th><th>L1 Hits</th><th>TLB Hits</th><th>DMA Saved</th><th>Last VA &rarr; PA</th><th>Detail</th></tr></thead>
+        <tbody>
+          ${events.slice(0, 10).map((e) => `
+            <tr>
+              <td class="mono">${e.timestamp}</td>
+              <td><strong>${e.action}</strong></td>
+              <td class="mono">${e.segment}</td>
+              <td><span class="${e.op === "R" ? "pill-hit" : "pill-warn"}">${e.op}</span></td>
+              <td class="mono">${e.accesses}</td>
+              <td class="mono">${e.l1_hits}/${e.accesses}</td>
+              <td class="mono">${e.tlb_hits}/${e.accesses}</td>
+              <td class="mono">${e.dma_saved_cycles}</td>
+              <td class="mono">${e.last_va} &rarr; ${e.last_pa}</td>
+              <td>${e.detail}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : `<p class="section-sub">Search trains, open a coach seat-map, or book a ticket to see real hardware memory events stream here.</p>`}
+  `;
+}
+
 function wireEvents() {
-  document.querySelectorAll(".nav-tab").forEach((btn) => {
+  const coaControls = document.getElementById("coa-controls-wrap");
+  document.querySelectorAll("nav.nav-tabs .nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll("nav.nav-tabs .nav-tab").forEach((b) => b.classList.remove("active"));
       document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      const tab = btn.dataset.tab;
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      if (coaControls) {
+        coaControls.style.display = (tab === "portal" || tab === "bookings") ? "none" : "block";
+      }
+      if (tab === "bookings") {
+        loadBookingsList();
+      }
     });
+  });
+
+  document.getElementById("btn-reset-telemetry")?.addEventListener("click", async () => {
+    try {
+      const t = await api.resetLiveTelemetry();
+      renderLiveTelemetry(t);
+    } catch (err) {
+      showError(err.message);
+    }
   });
 
   document.getElementById("btn-toggle-config").addEventListener("click", () => {
@@ -679,5 +738,11 @@ function wireEvents() {
 document.addEventListener("DOMContentLoaded", async () => {
   wireEvents();
   applyPresetToUI("peak_tatkal");
-  await Promise.all([runFullSimulation(), runAluOnly(false), runTagComparator(), loadArtifacts()]);
+  await Promise.all([
+    initRailPortal({ onError: showError, onTelemetry: renderLiveTelemetry }),
+    runFullSimulation(),
+    runAluOnly(false),
+    runTagComparator(),
+    loadArtifacts(),
+  ]);
 });

@@ -915,6 +915,348 @@ table.glass-table tbody tr:hover td:first-child {
   }
 }
 
+/* ============================================================================
+   IRCTC-Replica Railway Ticketing Portal & Payment Gateway Styles
+   ============================================================================ */
+.stepper-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.step-chip {
+  flex: 1;
+  min-width: 140px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(111, 78, 55, 0.16);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--mocha-deep);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.24s ease;
+}
+
+.step-chip .step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: rgba(111, 78, 55, 0.15);
+  color: var(--mocha-deep);
+}
+
+.step-chip.active {
+  background: linear-gradient(135deg, rgba(111, 78, 55, 0.92), rgba(74, 50, 34, 0.95));
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(111, 78, 55, 0.25);
+}
+
+.step-chip.active .step-num {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+.step-chip.done {
+  background: var(--hit-bg);
+  border-color: rgba(46, 111, 94, 0.35);
+  color: var(--hit-color);
+}
+
+.step-chip.done .step-num {
+  background: var(--hit-color);
+  color: #fff;
+}
+
+/* Search Bar Grid */
+.search-bar-grid {
+  display: grid;
+  grid-template-columns: 1.3fr auto 1.3fr 1fr 1fr 0.9fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+@media (max-width: 1020px) {
+  .search-bar-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+}
+
+.swap-btn {
+  height: 38px;
+  width: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(111, 78, 55, 0.26);
+  background: rgba(230, 224, 240, 0.8);
+  color: var(--mocha-deep);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+}
+
+.swap-btn:hover {
+  transform: rotate(180deg) scale(1.06);
+  background: var(--mocha);
+  color: #fff;
+}
+
+/* Train Result Card */
+.train-card {
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+.train-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(111, 78, 55, 0.12);
+}
+
+.train-schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0;
+}
+
+.time-block strong {
+  display: block;
+  font-size: 1.25rem;
+  font-family: var(--font-mono);
+  color: var(--mocha-darkest);
+}
+
+.time-block span {
+  font-size: 0.78rem;
+  color: var(--mocha);
+  font-weight: 700;
+}
+
+.duration-line {
+  flex: 1;
+  min-width: 120px;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--mocha-deep);
+  position: relative;
+}
+
+.duration-line::after {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-top: 4px;
+  background: linear-gradient(90deg, var(--mocha), var(--lavender-accent), var(--mocha));
+  border-radius: 2px;
+}
+
+.class-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.class-avail-chip {
+  min-width: 148px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(111, 78, 55, 0.22);
+  background: rgba(255, 255, 255, 0.6);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.class-avail-chip:hover {
+  transform: translateY(-3px);
+  border-color: var(--mocha);
+  box-shadow: 0 10px 22px rgba(111, 78, 55, 0.16);
+  background: rgba(230, 224, 240, 0.85);
+}
+
+/* Coach Floorplan Grid */
+.coach-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.coach-shell {
+  background: rgba(255, 255, 255, 0.5);
+  border: 2px solid rgba(111, 78, 55, 0.26);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.coach-bays {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.bay-card {
+  background: rgba(230, 224, 240, 0.42);
+  border: 1px solid rgba(111, 78, 55, 0.18);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.bay-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--mocha);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.berth-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.berth-btn {
+  padding: 8px 4px;
+  border-radius: 9px;
+  border: 1px solid rgba(111, 78, 55, 0.24);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.berth-btn.AVAILABLE {
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--mocha-darkest);
+}
+
+.berth-btn.AVAILABLE:hover {
+  transform: translateY(-3px) scale(1.06);
+  border-color: var(--mocha);
+  box-shadow: 0 6px 14px rgba(111, 78, 55, 0.2);
+}
+
+.berth-btn.SELECTED {
+  background: linear-gradient(135deg, var(--mocha), var(--mocha-deep));
+  color: #fff;
+  border-color: #fff;
+  box-shadow: 0 8px 18px rgba(111, 78, 55, 0.36);
+  transform: scale(1.05);
+}
+
+.berth-btn.BOOKED {
+  background: rgba(229, 228, 226, 0.55);
+  color: #8A7F78;
+  border-style: dashed;
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.berth-btn.HELD {
+  background: var(--warn-bg);
+  color: var(--warn-color);
+  cursor: not-allowed;
+}
+
+/* Checkout & Payment Layout */
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pay-method-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.pay-tab-btn {
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(111, 78, 55, 0.22);
+  background: rgba(255, 255, 255, 0.6);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--mocha-darkest);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pay-tab-btn.active {
+  background: linear-gradient(135deg, var(--mocha), var(--mocha-deep));
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(111, 78, 55, 0.28);
+}
+
+.bank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+  gap: 8px;
+}
+
+.bank-card {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(111, 78, 55, 0.22);
+  background: rgba(255, 255, 255, 0.72);
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-align: center;
+}
+
+.bank-card.active {
+  background: var(--lavender);
+  border: 2px solid var(--mocha);
+}
+
+/* Printable E-Ticket (ERS) */
+.eticket-card {
+  border: 2px solid rgba(111, 78, 55, 0.35);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.88), rgba(230, 224, 240, 0.72));
+  border-radius: 20px;
+  padding: 22px;
+}
+
+@media print {
+  .ambient-bg, .top-header, .nav-tabs, .preset-strip, #config-drawer, .no-print {
+    display: none !important;
+  }
+  body { background: #fff !important; }
+  .glass-panel, .eticket-card { box-shadow: none !important; border: 1px solid #333 !important; }
+}
+
 .actor-CPU { background: var(--mocha); }
 .actor-CPU_POLL { background: #A24B42; }
 .actor-CPU_FREE { background: #4F8A7B; }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Indian Rail Ticketing Server — COA Memory Subsystem Simulator</title>
+  <title>BharatRail — Indian Rail Ticketing Platform &amp; COA Memory Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -22,148 +22,188 @@
       <div class="brand-group">
         <div class="brand-emblem">IR</div>
         <div class="brand-title">
-          <h1>Indian Rail Ticketing Server — COA Simulation Testbed</h1>
-          <p>Cache Hierarchy (L1/L2) · Virtual Memory &amp; TLB · IEEE 754 Fee ALU · DMA I/O · Multi-Core Contention</p>
+          <h1>BharatRail — NextGen Indian Railway Ticketing &amp; Payment Platform</h1>
+          <p>Live Train Booking · Coach Seat-Map · Payment Gateway · Backed by COA Cache/TLB/IEEE 754/DMA Engine</p>
         </div>
       </div>
       <div class="header-actions">
-        <span class="badge-pill"><span class="status-dot"></span> UE25CS2302 · GM University</span>
-        <button id="btn-run-sim" class="btn-primary">Run Full Simulation</button>
+        <span id="live-telemetry-pill" class="badge-pill mono" title="Live COA hardware metrics triggered by your portal bookings">
+          <span class="status-dot"></span> L1: --% · TLB: --% · DMA: 0 cyc
+        </span>
+        <button id="btn-run-sim" class="btn-primary">Run COA Stress Test</button>
       </div>
     </header>
 
-    <!-- Error / Exception Banner -->
+    <!-- Error / Status Banner -->
     <div id="error-banner" class="error-banner" role="alert">
       <span id="error-text"></span>
       <button id="btn-dismiss-error" class="btn-secondary">Dismiss</button>
     </div>
 
     <!-- Navigation Tabs -->
-    <nav class="glass-panel nav-tabs" aria-label="Simulator Modules">
-      <button class="nav-tab active" data-tab="overview">Overview &amp; Pipeline</button>
-      <button class="nav-tab" data-tab="cache">Cache &amp; Design Sweeps</button>
-      <button class="nav-tab" data-tab="vm">Virtual Memory &amp; TLB</button>
-      <button class="nav-tab" data-tab="ieee754">IEEE 754 Fee ALU</button>
-      <button class="nav-tab" data-tab="iodma">I/O, DMA &amp; Parallel Cores</button>
+    <nav class="glass-panel nav-tabs" aria-label="Platform Modules">
+      <button class="nav-tab active" data-tab="portal">Book Tickets</button>
+      <button class="nav-tab" data-tab="bookings">My Bookings &amp; PNR</button>
+      <button class="nav-tab" data-tab="overview">COA Telemetry &amp; Pipeline</button>
+      <button class="nav-tab" data-tab="cache">Cache &amp; Sweeps</button>
+      <button class="nav-tab" data-tab="vm">VM &amp; TLB</button>
+      <button class="nav-tab" data-tab="ieee754">IEEE 754 ALU</button>
+      <button class="nav-tab" data-tab="iodma">DMA &amp; Parallel</button>
       <button class="nav-tab" data-tab="hardware">CircuitVerse &amp; Assembly</button>
     </nav>
 
-    <!-- Preset & Parameter Configurator -->
-    <section class="glass-panel preset-strip">
-      <div class="preset-buttons">
-        <span class="section-sub" style="margin-right: 6px; align-self: center;">Scenarios:</span>
-        <button class="btn-secondary preset-btn" data-preset="normal">Normal Booking Window</button>
-        <button class="btn-secondary preset-btn" data-preset="peak_tatkal">10 AM Tatkal Surge</button>
-        <button class="btn-secondary preset-btn" data-preset="thrashing">Low-RAM Thrashing Stress</button>
-        <button class="btn-secondary preset-btn" data-preset="optimal">8-Way Optimal Server</button>
-      </div>
-      <button id="btn-toggle-config" class="btn-secondary">Toggle Parameters</button>
-    </section>
+    <!-- TAB 0A: LIVE RAIL BOOKING PORTAL (IRCTC REPLICA) -->
+    <main id="tab-portal" class="tab-view active">
+      <div id="portal-stepper" class="stepper-bar"></div>
+      <div id="portal-stage"></div>
+    </main>
 
-    <section id="config-drawer" class="glass-panel section-card drawer-collapsible">
-      <div class="section-header">
-        <div>
-          <h2>Memory Subsystem &amp; Workload Parameters</h2>
-          <span class="section-sub">Modify any parameter and click Run Full Simulation (invalid powers-of-2 or bounds trigger exception handler)</span>
+    <!-- TAB 0B: MY BOOKINGS & PNR STATUS -->
+    <main id="tab-bookings" class="tab-view">
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h2>PNR Enquiry &amp; Ticket Management</h2>
+            <span class="section-sub">Check live 10-digit PNR status, view E-Ticket (ERS), or cancel seats for instant IEEE 754 refund</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="pnr-search-input" type="text" placeholder="Enter 10-digit PNR" style="padding:8px 12px; border-radius:10px; border:1px solid rgba(111,78,55,0.28); background:rgba(255,255,255,0.75); font-family:var(--font-mono); font-weight:700;" />
+            <button id="btn-pnr-lookup" class="btn-primary">Check PNR</button>
+            <button id="btn-refresh-bookings" class="btn-secondary">Refresh All</button>
+          </div>
         </div>
-        <button id="btn-test-invalid-cfg" class="btn-danger-soft">Test Invalid Config Exception</button>
-      </div>
-      <div class="config-grid">
-        <div class="field">
-          <label for="cfg-workload-mode">Workload Mode</label>
-          <select id="cfg-workload-mode">
-            <option value="peak_tatkal">Peak Tatkal Surge</option>
-            <option value="normal">Normal Booking</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="cfg-num-requests">Trace Requests</label>
-          <input id="cfg-num-requests" type="number" value="2000" min="100" max="50000" step="500" />
-        </div>
-        <div class="field">
-          <label for="cfg-locality">Locality (0–1)</label>
-          <input id="cfg-locality" type="number" value="0.80" min="0" max="1" step="0.05" />
-        </div>
-        <div class="field">
-          <label for="cfg-num-cores">CPU Cores (1–16)</label>
-          <input id="cfg-num-cores" type="number" value="4" min="1" max="16" />
-        </div>
+        <div id="pnr-detail-box" style="margin-bottom: 18px;"></div>
+        <h3 style="margin:0 0 10px;">Recent Server Bookings (SQLite Persistent Store)</h3>
+        <div id="bookings-list-box"></div>
+      </section>
+    </main>
 
-        <div class="field">
-          <label for="cfg-l1-size">L1 Size (Bytes)</label>
-          <input id="cfg-l1-size" type="number" value="2048" />
+    <!-- COA Simulator Scenario Controls (shown on COA tabs) -->
+    <div id="coa-controls-wrap" style="display:none;">
+      <section class="glass-panel preset-strip">
+        <div class="preset-buttons">
+          <span class="section-sub" style="margin-right: 6px; align-self: center;">COA Stress Scenarios:</span>
+          <button class="btn-secondary preset-btn" data-preset="normal">Normal Booking Window</button>
+          <button class="btn-secondary preset-btn" data-preset="peak_tatkal">10 AM Tatkal Surge</button>
+          <button class="btn-secondary preset-btn" data-preset="thrashing">Low-RAM Thrashing Stress</button>
+          <button class="btn-secondary preset-btn" data-preset="optimal">8-Way Optimal Server</button>
         </div>
-        <div class="field">
-          <label for="cfg-l1-block">Block Size (Bytes)</label>
-          <input id="cfg-l1-block" type="number" value="64" />
-        </div>
-        <div class="field">
-          <label for="cfg-l1-assoc">L1 Associativity</label>
-          <input id="cfg-l1-assoc" type="number" value="4" />
-        </div>
-        <div class="field">
-          <label for="cfg-l1-policy">L1 Replacement</label>
-          <select id="cfg-l1-policy">
-            <option value="LRU">LRU</option>
-            <option value="FIFO">FIFO</option>
-            <option value="Random">Random</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="cfg-l1-write">L1 Write Policy</label>
-          <select id="cfg-l1-write">
-            <option value="write-back">Write-Back</option>
-            <option value="write-through">Write-Through</option>
-          </select>
-        </div>
+        <button id="btn-toggle-config" class="btn-secondary">Toggle Parameters</button>
+      </section>
 
-        <div class="field">
-          <label for="cfg-l2-enabled">L2 Cache</label>
-          <select id="cfg-l2-enabled">
-            <option value="true">Enabled</option>
-            <option value="false">Disabled (L1 Only)</option>
-          </select>
+      <section id="config-drawer" class="glass-panel section-card drawer-collapsible">
+        <div class="section-header">
+          <div>
+            <h2>Memory Subsystem &amp; Workload Parameters</h2>
+            <span class="section-sub">Modify any parameter and click Run COA Stress Test</span>
+          </div>
+          <button id="btn-test-invalid-cfg" class="btn-danger-soft">Test Invalid Config Exception</button>
         </div>
-        <div class="field">
-          <label for="cfg-l2-size">L2 Size (Bytes)</label>
-          <input id="cfg-l2-size" type="number" value="16384" />
+        <div class="config-grid">
+          <div class="field">
+            <label for="cfg-workload-mode">Workload Mode</label>
+            <select id="cfg-workload-mode">
+              <option value="peak_tatkal">Peak Tatkal Surge</option>
+              <option value="normal">Normal Booking</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-num-requests">Trace Requests</label>
+            <input id="cfg-num-requests" type="number" value="2000" min="100" max="50000" step="500" />
+          </div>
+          <div class="field">
+            <label for="cfg-locality">Locality (0–1)</label>
+            <input id="cfg-locality" type="number" value="0.80" min="0" max="1" step="0.05" />
+          </div>
+          <div class="field">
+            <label for="cfg-num-cores">CPU Cores (1–16)</label>
+            <input id="cfg-num-cores" type="number" value="4" min="1" max="16" />
+          </div>
+          <div class="field">
+            <label for="cfg-l1-size">L1 Size (Bytes)</label>
+            <input id="cfg-l1-size" type="number" value="2048" />
+          </div>
+          <div class="field">
+            <label for="cfg-l1-block">Block Size (Bytes)</label>
+            <input id="cfg-l1-block" type="number" value="64" />
+          </div>
+          <div class="field">
+            <label for="cfg-l1-assoc">L1 Associativity</label>
+            <input id="cfg-l1-assoc" type="number" value="4" />
+          </div>
+          <div class="field">
+            <label for="cfg-l1-policy">L1 Replacement</label>
+            <select id="cfg-l1-policy">
+              <option value="LRU">LRU</option>
+              <option value="FIFO">FIFO</option>
+              <option value="Random">Random</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-l1-write">L1 Write Policy</label>
+            <select id="cfg-l1-write">
+              <option value="write-back">Write-Back</option>
+              <option value="write-through">Write-Through</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-l2-enabled">L2 Cache</label>
+            <select id="cfg-l2-enabled">
+              <option value="true">Enabled</option>
+              <option value="false">Disabled (L1 Only)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-l2-size">L2 Size (Bytes)</label>
+            <input id="cfg-l2-size" type="number" value="16384" />
+          </div>
+          <div class="field">
+            <label for="cfg-l2-assoc">L2 Associativity</label>
+            <input id="cfg-l2-assoc" type="number" value="8" />
+          </div>
+          <div class="field">
+            <label for="cfg-ram-bytes">Physical RAM (Bytes)</label>
+            <input id="cfg-ram-bytes" type="number" value="262144" />
+          </div>
+          <div class="field">
+            <label for="cfg-page-size">Page Size (Bytes)</label>
+            <input id="cfg-page-size" type="number" value="4096" />
+          </div>
+          <div class="field">
+            <label for="cfg-tlb-entries">TLB Entries</label>
+            <input id="cfg-tlb-entries" type="number" value="16" />
+          </div>
+          <div class="field">
+            <label for="cfg-page-policy">Page Replacement</label>
+            <select id="cfg-page-policy">
+              <option value="LRU">LRU</option>
+              <option value="FIFO">FIFO</option>
+            </select>
+          </div>
         </div>
-        <div class="field">
-          <label for="cfg-l2-assoc">L2 Associativity</label>
-          <input id="cfg-l2-assoc" type="number" value="8" />
-        </div>
+      </section>
+    </div>
 
-        <div class="field">
-          <label for="cfg-ram-bytes">Physical RAM (Bytes)</label>
-          <input id="cfg-ram-bytes" type="number" value="262144" />
+    <!-- TAB 1: COA TELEMETRY & OVERVIEW -->
+    <main id="tab-overview" class="tab-view">
+      <section class="glass-panel section-card">
+        <div class="section-header">
+          <div>
+            <h2>Live Portal Hardware Telemetry Stream</h2>
+            <span class="section-sub">Real TLB, L1/L2 Cache, IEEE 754 ALU &amp; DMA operations triggered by your live train bookings</span>
+          </div>
+          <button id="btn-reset-telemetry" class="btn-secondary">Reset Live Counters</button>
         </div>
-        <div class="field">
-          <label for="cfg-page-size">Page Size (Bytes)</label>
-          <input id="cfg-page-size" type="number" value="4096" />
-        </div>
-        <div class="field">
-          <label for="cfg-tlb-entries">TLB Entries</label>
-          <input id="cfg-tlb-entries" type="number" value="16" />
-        </div>
-        <div class="field">
-          <label for="cfg-page-policy">Page Replacement</label>
-          <select id="cfg-page-policy">
-            <option value="LRU">LRU</option>
-            <option value="FIFO">FIFO</option>
-          </select>
-        </div>
-      </div>
-    </section>
+        <div id="live-telemetry-panel"></div>
+      </section>
 
-    <!-- TAB 1: OVERVIEW -->
-    <main id="tab-overview" class="tab-view active">
       <div id="kpi-grid" class="kpi-grid"></div>
 
       <section class="glass-panel section-card">
         <div class="section-header">
           <div>
-            <h2>End-to-End Memory Hierarchy Flow</h2>
-            <span class="section-sub">Live hit ratios, AMAT, TLB translation, and DMA offload paths for the active workload</span>
+            <h2>End-to-End Memory Hierarchy Flow (Stress Simulation)</h2>
+            <span class="section-sub">Live hit ratios, AMAT, TLB translation, and DMA offload paths for synthetic peak workload</span>
           </div>
           <span id="workload-pill" class="badge-pill">Peak Tatkal</span>
         </div>
@@ -199,19 +239,8 @@
           <table class="glass-table" id="trace-table">
             <thead>
               <tr>
-                <th>#</th>
-                <th>Core</th>
-                <th>Op</th>
-                <th>Category</th>
-                <th>Train</th>
-                <th>Virtual Addr</th>
-                <th>TLB</th>
-                <th>Page Fault</th>
-                <th>Physical Addr</th>
-                <th>L1</th>
-                <th>L2</th>
-                <th>Resolved</th>
-                <th>Cycles</th>
+                <th>#</th><th>Core</th><th>Op</th><th>Category</th><th>Train</th><th>Virtual Addr</th>
+                <th>TLB</th><th>Page Fault</th><th>Physical Addr</th><th>L1</th><th>L2</th><th>Resolved</th><th>Cycles</th>
               </tr>
             </thead>
             <tbody></tbody>
