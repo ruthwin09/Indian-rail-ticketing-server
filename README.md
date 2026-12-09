@@ -11,6 +11,8 @@ An interactive, full-stack Computer Organization & Architecture (COA) simulation
 
 | Module | Path | Capabilities |
 | :--- | :--- | :--- |
+| **Live Rail Booking & Payment** | [`ticketing/service.py`](ticketing/service.py), [`ticketing/database.py`](ticketing/database.py) | SQLite WAL persistence, station/train/coach catalog, atomic berth holds (5-min TTL), UPI/Card/NetBanking/eWallet payment gateway, 10-digit PNR ERS generation, and full/partial cancellation refunds. |
+| **Live COA Portal Telemetry** | [`ticketing/telemetry.py`](ticketing/telemetry.py) | Hooks every real train search, seat-map scan, berth lock, PNR lookup, and payment commit directly into the live L1/L2 Cache, TLB, IEEE 754 ALU & DMA tracker. |
 | **Workload Generator** | [`simulator/workload.py`](simulator/workload.py) | Normal & Peak Tatkal synthetic traces across hot trains (`12951`, `12002`, `22436`, `12260`, `12622`), sequential coach seat-maps, repeated PNR enquiries, and booking TX commits. |
 | **Multi-Level Cache** | [`simulator/cache.py`](simulator/cache.py) | Configurable L1 & L2 size, block size, Direct-Mapped / N-Way / Fully-Associative mapping, `LRU` / `FIFO` / `Random` replacement, `write-back` / `write-through`, Hill & Smith 3Cs miss classification, AMAT. |
 | **Virtual Memory & TLB** | [`simulator/virtual_memory.py`](simulator/virtual_memory.py) | Configurable VA space, physical RAM frames, page size, associative TLB (`LRU`/`FIFO`), page-fault handling, `LRU`/`FIFO` page replacement with dirty swap tracking. |
