@@ -12,7 +12,7 @@ def test_health_and_frontend():
 
     home = client.get("/")
     assert home.status_code == 200
-    assert "Indian Rail Ticketing" in home.text
+    assert "RailMitra" in home.text
 
 
 def test_simulate_sweep_and_subsystems():
