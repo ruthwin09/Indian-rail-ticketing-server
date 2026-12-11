@@ -414,7 +414,7 @@ def _validate_and_mask_payment(method: str, details: dict) -> str:
 
     if method == "UPI":
         upi_id = str(details.get("upi_id", "")).strip()
-        if not re.match(r"^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$", upi_id):
+        if not re.match(r"^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9]{2,}$", upi_id):
             raise TicketingError("Enter a valid UPI ID (e.g. name@okaxis).", code="INVALID_UPI_ID")
         return upi_id
 

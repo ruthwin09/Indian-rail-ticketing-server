@@ -76,6 +76,7 @@ function showError(msg) {
   const banner = document.getElementById("error-banner");
   document.getElementById("error-text").textContent = msg;
   banner.classList.add("visible");
+  banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function clearError() {

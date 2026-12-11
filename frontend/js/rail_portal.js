@@ -397,36 +397,61 @@ function renderStep2() {
   });
 }
 
-/* ---------------- STEP 3: COMBINED PASSENGERS & PAYMENT ---------------- */
+/* ---------------- STEP 3: PAYMENT OPTIONS DASHBOARD & PASSENGERS ---------------- */
 function renderStep3Checkout() {
   const stage = document.getElementById("portal-stage");
   const q = state.quote;
   const m = state.paymentMethod;
 
+  const methodCards = [
+    { id: "UPI", title: "UPI / QR Code", sub: "GPay · PhonePe · Paytm · BHIM" },
+    { id: "CARD", title: "Credit / Debit Card", sub: "Visa · Mastercard · RuPay" },
+    { id: "NETBANKING", title: "Net Banking", sub: "SBI · HDFC · ICICI · Axis · Kotak" },
+    { id: "EWALLET", title: "RailMitra eWallet", sub: "Instant Balance: ₹25,000" },
+  ];
+
   let payInputs = "";
   if (m === "UPI") {
     payInputs = `
-      <div class="field" style="margin-bottom:8px;">
-        <label for="pay-upi-id">UPI ID</label>
-        <input id="pay-upi-id" type="text" value="passenger@okaxis" />
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn-secondary upi-quick" data-vpa="passenger@okaxis">@okaxis</button>
-        <button class="btn-secondary upi-quick" data-vpa="railuser@ybl">@ybl</button>
-        <button class="btn-secondary upi-quick" data-vpa="railmitra@oksbi">@oksbi</button>
+      <div style="display:grid; grid-template-columns:1.3fr 0.8fr; gap:14px; align-items:center;">
+        <div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="pay-upi-id">UPI ID / VPA</label>
+            <input id="pay-upi-id" type="text" value="passenger@okaxis" />
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary upi-quick" data-vpa="passenger@okaxis">@okaxis</button>
+            <button type="button" class="btn-secondary upi-quick" data-vpa="railuser@ybl">@ybl</button>
+            <button type="button" class="btn-secondary upi-quick" data-vpa="railmitra@oksbi">@oksbi</button>
+          </div>
+        </div>
+        <div class="glass-subcard" style="padding:10px; text-align:center;">
+          <svg viewBox="0 0 100 100" width="84" height="84" aria-label="UPI QR Code">
+            <rect width="100" height="100" rx="8" fill="#FFF"/>
+            <rect x="8" y="8" width="26" height="26" fill="#261810"/><rect x="13" y="13" width="16" height="16" fill="#FFF"/><rect x="17" y="17" width="8" height="8" fill="#6F4E37"/>
+            <rect x="66" y="8" width="26" height="26" fill="#261810"/><rect x="71" y="13" width="16" height="16" fill="#FFF"/><rect x="75" y="17" width="8" height="8" fill="#6F4E37"/>
+            <rect x="8" y="66" width="26" height="26" fill="#261810"/><rect x="13" y="71" width="16" height="16" fill="#FFF"/><rect x="17" y="75" width="8" height="8" fill="#6F4E37"/>
+            <rect x="42" y="14" width="14" height="14" fill="#6F4E37"/><rect x="42" y="38" width="16" height="16" fill="#261810"/>
+            <rect x="66" y="44" width="22" height="12" fill="#6F4E37"/><rect x="44" y="66" width="14" height="24" fill="#261810"/>
+            <rect x="68" y="68" width="22" height="22" fill="#7A639E"/>
+          </svg>
+          <div style="font-size:0.7rem; font-weight:800; color:var(--mocha); margin-top:4px;">Scan &amp; Pay QR</div>
+        </div>
       </div>`;
   } else if (m === "CARD") {
     payInputs = `
       <div class="config-grid">
         <div class="field" style="grid-column:span 2;"><label for="pay-card-num">Card Number</label><input id="pay-card-num" type="text" value="4532 1200 8899 4242" /></div>
-        <div class="field"><label for="pay-card-exp">Expiry</label><input id="pay-card-exp" type="text" value="08/29" /></div>
+        <div class="field"><label for="pay-card-exp">Expiry (MM/YY)</label><input id="pay-card-exp" type="text" value="08/29" /></div>
         <div class="field"><label for="pay-card-cvv">CVV</label><input id="pay-card-cvv" type="password" value="424" /></div>
       </div>`;
   } else if (m === "NETBANKING") {
     const banks = ["SBI", "HDFC", "ICICI", "AXIS", "KOTAK"];
-    payInputs = `<div class="bank-grid">${banks.map((b) => `<button class="bank-card ${state.selectedBank === b ? "active" : ""}" data-bank="${b}">${b}</button>`).join("")}</div>`;
+    payInputs = `<div class="bank-grid">${banks.map((b) => `<button type="button" class="bank-card ${state.selectedBank === b ? "active" : ""}" data-bank="${b}">${b}</button>`).join("")}</div>`;
   } else {
-    payInputs = `<div class="field"><label for="pay-wallet-id">RailMitra Wallet ID</label><input id="pay-wallet-id" type="text" value="RM-WALLET-9012" /></div>`;
+    payInputs = `
+      <div class="field"><label for="pay-wallet-id">RailMitra Wallet ID</label><input id="pay-wallet-id" type="text" value="RM-WALLET-9012" /></div>
+      <p class="section-sub" style="margin-top:8px;">Instant zero-fee wallet checkout · Balance: <strong class="mono">₹25,000.00</strong></p>`;
   }
 
   stage.innerHTML = `
@@ -434,13 +459,33 @@ function renderStep3Checkout() {
       <section class="glass-panel section-card">
         <div class="section-header">
           <div>
-            <h2>Passengers &amp; Payment</h2>
-            <span class="section-sub">Enter passenger info, choose payment mode, and confirm ticket</span>
+            <h2>RailMitra Payment Options Dashboard</h2>
+            <span class="section-sub">Choose any payment option below to complete your booking</span>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="btn-autofill-pax" class="btn-secondary">Quick Fill</button>
-            <button id="btn-back-seats" class="btn-secondary">&larr; Change Seats</button>
+          <button type="button" id="btn-back-seats" class="btn-secondary">&larr; Change Seats</button>
+        </div>
+
+        <!-- Visual 4-Card Payment Options Dashboard -->
+        <div class="pay-method-tabs" style="margin-bottom: 14px;">
+          ${methodCards
+            .map(
+              (c) => `
+            <button type="button" class="pay-tab-btn ${m === c.id ? "active" : ""}" data-method="${c.id}" style="text-align:left; padding:12px;">
+              <div style="font-size:0.88rem; font-weight:800;">${c.title}</div>
+              <div style="font-size:0.71rem; opacity:0.82; margin-top:3px;">${c.sub}</div>
+            </button>`
+            )
+            .join("")}
+        </div>
+
+        <div class="glass-subcard" style="padding:16px; margin-bottom:16px;">${payInputs}</div>
+
+        <div class="section-header" style="margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">Passenger Details</h3>
+            <span class="section-sub">Edit names below or leave blank to book with default guest details</span>
           </div>
+          <button type="button" id="btn-autofill-pax" class="btn-secondary">Quick Fill Names</button>
         </div>
 
         ${state.passengers
@@ -452,7 +497,7 @@ function renderStep3Checkout() {
               <span class="badge-pill mono">${p.seat.coach}-${p.seat.berth_no} (${p.seat.berth_type})</span>
             </div>
             <div class="config-grid">
-              <div class="field"><label>Name</label><input class="pax-name" data-idx="${idx}" type="text" placeholder="Full Name" value="${p.name}" /></div>
+              <div class="field"><label>Name</label><input class="pax-name" data-idx="${idx}" type="text" placeholder="Passenger ${idx + 1}" value="${p.name}" /></div>
               <div class="field"><label>Age</label><input class="pax-age" data-idx="${idx}" type="number" min="1" max="120" placeholder="25" value="${p.age}" /></div>
               <div class="field"><label>Gender</label>
                 <select class="pax-gender" data-idx="${idx}">
@@ -471,19 +516,11 @@ function renderStep3Checkout() {
           <div class="field"><label for="pax-phone">Mobile</label><input id="pax-phone" type="tel" value="${state.contactPhone}" /></div>
         </div>
 
-        <h3 style="margin: 10px 0 8px;">Payment Method</h3>
-        <div class="pay-method-tabs">
-          <button class="pay-tab-btn ${m === "UPI" ? "active" : ""}" data-method="UPI">UPI</button>
-          <button class="pay-tab-btn ${m === "CARD" ? "active" : ""}" data-method="CARD">Card</button>
-          <button class="pay-tab-btn ${m === "NETBANKING" ? "active" : ""}" data-method="NETBANKING">NetBanking</button>
-          <button class="pay-tab-btn ${m === "EWALLET" ? "active" : ""}" data-method="EWALLET">Wallet</button>
-        </div>
-
-        <div class="glass-subcard" style="padding:14px; margin-bottom:14px;">${payInputs}</div>
+        <div id="checkout-inline-status" class="section-sub" style="margin-bottom:10px; color:var(--miss-color); display:none;"></div>
 
         <div style="display:flex; justify-content:flex-end;">
-          <button id="btn-pay-now" class="btn-primary" style="font-size:0.95rem; padding:12px 24px;">
-            Pay ${money(q?.total_payable)} &amp; Book Ticket
+          <button type="button" id="btn-pay-now" class="btn-primary" style="font-size:0.96rem; padding:12px 26px;">
+            Pay ${money(q?.total_payable)} via ${m} &amp; Issue Ticket
           </button>
         </div>
       </section>
@@ -563,17 +600,18 @@ function renderStep3Checkout() {
 
   document.getElementById("btn-pay-now").addEventListener("click", async () => {
     syncInputs();
-    for (let i = 0; i < state.passengers.length; i++) {
-      const p = state.passengers[i];
-      if (!p.name.trim() || !p.age || Number(p.age) < 1 || Number(p.age) > 120) {
-        onErrorCb(`Enter a valid name and age for Passenger ${i + 1} (or click Quick Fill).`);
-        return;
-      }
-    }
+    const inlineStatus = document.getElementById("checkout-inline-status");
+    inlineStatus.style.display = "none";
+
+    // Auto-default blank passenger names/ages so demo payments work smoothly on 1 click
+    state.passengers.forEach((p, idx) => {
+      if (!String(p.name || "").trim()) p.name = `Passenger ${idx + 1}`;
+      if (!p.age || Number(p.age) < 1 || Number(p.age) > 120) p.age = 25;
+    });
 
     let paymentDetails = {};
     if (state.paymentMethod === "UPI") {
-      paymentDetails = { upi_id: document.getElementById("pay-upi-id").value };
+      paymentDetails = { upi_id: document.getElementById("pay-upi-id").value.trim() || "passenger@okaxis" };
     } else if (state.paymentMethod === "CARD") {
       paymentDetails = {
         card_number: document.getElementById("pay-card-num").value,
@@ -583,14 +621,24 @@ function renderStep3Checkout() {
     } else if (state.paymentMethod === "NETBANKING") {
       paymentDetails = { bank_code: state.selectedBank };
     } else {
-      paymentDetails = { wallet_id: document.getElementById("pay-wallet-id").value };
+      paymentDetails = { wallet_id: document.getElementById("pay-wallet-id").value.trim() || "RM-WALLET-9012" };
     }
 
     const btn = document.getElementById("btn-pay-now");
     btn.disabled = true;
-    btn.textContent = "Booking Ticket...";
+    btn.textContent = "Processing Payment...";
 
     try {
+      // Refresh hold transparently if expired
+      if (!state.hold?.hold_token || new Date(state.hold.expires_at).getTime() <= Date.now()) {
+        state.hold = await api.holdSeats({
+          train_no: state.selectedTrain.train_no,
+          journey_date: state.search.journey_date,
+          class_code: state.selectedClass,
+          seats: state.selectedSeats.map((s) => ({ coach: s.coach, berth_no: s.berth_no })),
+        });
+      }
+
       const ticket = await api.bookAndPay({
         hold_token: state.hold.hold_token,
         train_no: state.selectedTrain.train_no,
@@ -620,7 +668,9 @@ function renderStep3Checkout() {
       renderStep4Ticket();
     } catch (err) {
       btn.disabled = false;
-      btn.textContent = `Pay ${money(q?.total_payable)} & Book Ticket`;
+      btn.textContent = `Pay ${money(q?.total_payable)} via ${m} & Issue Ticket`;
+      inlineStatus.textContent = err.message;
+      inlineStatus.style.display = "block";
       onErrorCb(err.message);
     }
   });
