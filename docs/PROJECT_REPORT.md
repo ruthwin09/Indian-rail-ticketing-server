@@ -9,8 +9,8 @@ Post Box No. 4, P. B. Road, Davanagere – 577 006, Karnataka | India
 
 - **Course:** Computer Organization and Architecture  
 - **Course Code:** `UE25CS2302`  
-- **PBL Title:** *Simulation and Evaluation of Cache-Memory Hierarchy and Interfacing for Indian Rail Ticketing Servers (with Production-Grade BharatRail Seat Booking & Payment Portal)*  
-- **Objective:** To design and develop a simulation testbed modelling the complete memory and I/O subsystem of an Indian Rail ticketing server, integrate it with an interactive production-ready railway seat booking and payment platform (`BharatRail`), and evaluate its performance under simulated peak booking loads.
+- **PBL Title:** *Simulation and Evaluation of Cache-Memory Hierarchy and Interfacing for Indian Rail Ticketing Servers (with Production-Grade RailMitra Seat Booking & Payment Portal)*  
+- **Objective:** To design and develop a simulation testbed modelling the complete memory and I/O subsystem of an Indian Rail ticketing server, integrate it with an interactive production-ready railway seat booking and payment platform (`RailMitra`), and evaluate its performance under simulated peak booking loads.
 
 ### Students Details
 
@@ -46,9 +46,9 @@ Post Box No. 4, P. B. Road, Davanagere – 577 006, Karnataka | India
 
 High-concurrency ticket booking engines, such as Indian Rail ticketing servers during 10:00 AM Tatkal openings, suffer severe latency bottlenecks when thousands of concurrent passengers query coach seat maps, check PNR status repeatedly, lock berths, and complete fare payments on the same hot trains. A major share of this latency originates in the memory and input/output subsystem rather than the CPU execution core alone.
 
-This project delivers **BharatRail & the COA Memory Subsystem Simulation Testbed**, uniting two tightly coupled layers:
+This project delivers **RailMitra & the COA Memory Subsystem Simulation Testbed**, uniting two tightly coupled layers:
 1. **A Quantitative COA Simulation Engine** modelling synthetic normal/peak Tatkal booking traces, a multi-level L1/L2 set-associative cache hierarchy with Hill & Smith 3Cs miss classification and AMAT calculation, a Virtual Memory Manager with associative TLB and FIFO/LRU page replacement, a bit-level IEEE 754 single-precision (`FP32`) ALU for fare/GST/Tatkal/refund computation with exact `Decimal` rounding-error comparison, Programmed/Interrupt/DMA (Burst and Cycle-Stealing) I/O controllers, and multi-core MESI write-invalidate cache contention.
-2. **A Production-Ready Railway Ticketing & Payment Replica (`BharatRail`)** backed by SQLite WAL atomic transactions, providing live route search across 10 Indian Rail stations and 10 trains, interactive coach floorplan berth selection with 5-minute TTL seat locks, multi-mode payment processing (UPI/QR, Card, NetBanking, eWallet), printable Electronic Reservation Slips (ERS) with 10-digit PNRs, and instant cancellation refunds—where every real user action streams live hardware probes into the COA memory engine.
+2. **A Production-Ready Railway Ticketing & Payment Replica (`RailMitra`)** backed by SQLite WAL atomic transactions, providing live route search across 10 Indian Rail stations and 10 trains, interactive coach floorplan berth selection with 5-minute TTL seat locks, multi-mode payment processing (UPI/QR, Card, NetBanking, eWallet), printable Electronic Reservation Slips (ERS) with 10-digit PNRs, and instant cancellation refunds—where every real user action streams live hardware probes into the COA memory engine.
 
 The software platform is reinforced by hardware-level digital logic schematics in **CircuitVerse** (tag comparator, FP32 adder, DMA controller), **CPUlator ARMv7** assembly programs, a **Tinkercad** Arduino Uno hardware monitor, an interactive **Glassmorphism Web UI** (Mocha Brown `#6F4E37`, Platinum Silver `#E5E4E2`, Pale Lavender `#E6E0F0`), and an automated **18-test Pytest suite**.
 
@@ -87,7 +87,7 @@ No single storage technology is simultaneously ultra-fast, high-capacity, and in
 ### 1.3 Scope of the Project
 The platform combines **both**:
 1. A deterministic, cycle-accurate **COA Memory & I/O Simulation Testbed** (Web Workbench + CLI) for architectural parameter sweeps (`associativity`, `L1 size`, `block size`, `replacement policy`, `core count`).
-2. A **live, production-ready Indian Rail Ticketing & Payment Replica (`BharatRail`)** backed by SQLite WAL persistence whose real bookings, seat holds, UPI/Card payments, PNR enquiries, and cancellations execute directly through the live COA Cache/TLB/IEEE 754/DMA telemetry engine.
+2. A **live, production-ready Indian Rail Ticketing & Payment Replica (`RailMitra`)** backed by SQLite WAL persistence whose real bookings, seat holds, UPI/Card payments, PNR enquiries, and cancellations execute directly through the live COA Cache/TLB/IEEE 754/DMA telemetry engine.
 
 ---
 
@@ -126,7 +126,7 @@ Design and develop a simulation testbed that models the complete memory subsyste
 
 ```mermaid
 flowchart LR
-    UI["Glassmorphism Web UI & CLI (BharatRail Portal + COA Workbench)"]
+    UI["Glassmorphism Web UI & CLI (RailMitra Portal + COA Workbench)"]
     API["FastAPI REST Server (api/server.py)"]
     TICKET["Ticketing & Payment Engine (ticketing/service.py + SQLite WAL)"]
     TELEM["Live COA Telemetry Hook (ticketing/telemetry.py)"]
@@ -361,13 +361,13 @@ Illustrative booking: **2 Passengers, AC 3 Tier (`3A`), Base Fare `₹1,450.75`,
 ### 6.5 Discussion
 - **Associativity & Capacity**: Eliminating set collisions via 4-way/8-way associativity drops conflict misses from `313` (Direct-Mapped) to `76` (8-Way) and `0` (Fully-Associative). Expanding L1 capacity from `512 B` to `16 KB` raises L1 hit ratio over 7× (`7.07%` → `52.83%`) as capacity misses drop from `1,958` to `300`.
 - **DMA Efficiency**: Offloading 4 KB PNR/seat-map storage writes to DMA reduces direct CPU busy overhead from `9,740` cycles (PIO) to `54` cycles (`9.04x` CPU efficiency gain).
-- **Live Portal Validation**: During real interactive bookings on `BharatRail`, sequential seat-map scans and repeated train/PNR lookups achieved **`83.87%` L1 Hit Ratio**, **`97.95%` TLB Hit Rate**, and **`8,620` DMA cycles saved** across 16 live user actions.
+- **Live Portal Validation**: During real interactive bookings on `RailMitra`, sequential seat-map scans and repeated train/PNR lookups achieved **`83.87%` L1 Hit Ratio**, **`97.95%` TLB Hit Rate**, and **`8,620` DMA cycles saved** across 16 live user actions.
 
 ---
 
 ## 7. Project Demonstration (Live Platform Screenshots)
 
-### 7.1 Interactive Railway Booking & Payment Portal (`BharatRail`)
+### 7.1 Interactive Railway Booking & Payment Portal (`RailMitra`)
 
 ![Figure 1: Live Train Search, Route Filter, Quota Selector & Real-Time Class Availability](screenshots/01_train_search.png)
 *Figure 1: Journey planner and live train availability cards (`12002 Bhopal Shatabdi`, `22436 Vande Bharat`, etc.) styled in Mocha Brown, Platinum Silver, and Pale Lavender glassmorphism.*
@@ -408,7 +408,7 @@ Illustrative booking: **2 Passengers, AC 3 Tier (`3A`), Base Fare `₹1,450.75`,
 
 ## 8. Conclusion & Future Scope
 
-The project successfully demonstrates how Computer Organization and Architecture principles—cache mapping/replacement, virtual memory TLB/paging, IEEE 754 single-precision arithmetic, DMA storage offloading, and multi-core MESI coherence—directly govern the performance and correctness of a real-world Indian Rail ticketing server. By uniting a quantitative COA simulation engine with a production-ready SQLite-backed booking and payment portal (`BharatRail`), CircuitVerse logic blocks, and CPUlator ARMv7 assembly kernels, every theoretical metric is directly observable during live ticket transactions.
+The project successfully demonstrates how Computer Organization and Architecture principles—cache mapping/replacement, virtual memory TLB/paging, IEEE 754 single-precision arithmetic, DMA storage offloading, and multi-core MESI coherence—directly govern the performance and correctness of a real-world Indian Rail ticketing server. By uniting a quantitative COA simulation engine with a production-ready SQLite-backed booking and payment portal (`RailMitra`), CircuitVerse logic blocks, and CPUlator ARMv7 assembly kernels, every theoretical metric is directly observable during live ticket transactions.
 
 ### Future Scope
 - **Non-Blocking Caches (MSHR)** and hardware stride prefetchers for sequential coach arrays.

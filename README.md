@@ -1,4 +1,4 @@
-# Indian Rail Ticketing Server — COA Memory Subsystem Simulator
+# RailMitra — Indian Rail Ticketing Server & COA Memory Subsystem Simulator
 
 > **Course:** UE25CS2302 — Computer Organization and Architecture (GM University)  
 > **Title:** Simulation and Evaluation of Cache-Memory Hierarchy and Interfacing for Indian Rail Ticketing Servers

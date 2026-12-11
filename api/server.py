@@ -55,8 +55,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Indian Rail Ticketing Platform & COA Memory Simulator",
-    description="Production-grade Indian Rail Ticketing & Payment Portal powered by a live COA Cache, VM/TLB, IEEE 754 FP32 & DMA Simulation Engine (UE25CS2302)",
+    title="RailMitra — Indian Rail Ticketing Platform & COA Memory Simulator",
+    description="RailMitra production-grade Indian Rail Ticketing & Payment Portal powered by a live COA Cache, VM/TLB, IEEE 754 FP32 & DMA Simulation Engine (UE25CS2302)",
     version="2.0.0",
     lifespan=lifespan,
 )

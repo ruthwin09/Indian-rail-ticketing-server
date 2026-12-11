@@ -630,7 +630,7 @@ function renderStep4() {
       <section class="glass-panel section-card">
         <div class="section-header">
           <div>
-            <h2>BharatRail Secure Payment Gateway</h2>
+            <h2>RailMitra Secure Payment Gateway</h2>
             <span class="section-sub">256-bit TLS · Atomic PNR issuance &amp; DMA NVMe ledger persistence</span>
           </div>
           <button id="btn-back-pax" class="btn-secondary">&larr; Back to Passengers</button>
