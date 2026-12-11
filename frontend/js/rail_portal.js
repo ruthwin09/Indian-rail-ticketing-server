@@ -2,10 +2,9 @@ import { api } from "./api.js";
 
 const STEPS = [
   { id: 1, label: "1. Search Trains" },
-  { id: 2, label: "2. Select Berths" },
-  { id: 3, label: "3. Passenger Details" },
-  { id: 4, label: "4. Payment Portal" },
-  { id: 5, label: "5. E-Ticket (ERS)" },
+  { id: 2, label: "2. Pick Seats" },
+  { id: 3, label: "3. Passengers & Pay" },
+  { id: 4, label: "4. E-Ticket (PNR)" },
 ];
 
 const state = {
@@ -23,13 +22,12 @@ const state = {
   selectedClass: null,
   seatMap: null,
   activeCoach: null,
-  selectedSeats: [], // [{coach, berth_no, berth_type}]
-  hold: null,        // {hold_token, expires_at, ttl_seconds, seats}
+  selectedSeats: [],
+  hold: null,
   holdTimerId: null,
   passengers: [],
-  contactEmail: "ruthwin@railportal.in",
+  contactEmail: "passenger@railmitra.in",
   contactPhone: "9876543210",
-  insuranceOpted: true,
   quote: null,
   paymentMethod: "UPI",
   selectedBank: "SBI",
@@ -71,9 +69,7 @@ function startHoldTimer() {
       return;
     }
     const secs = Math.floor(remMs / 1000);
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    el.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    el.textContent = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
   };
   update();
   state.holdTimerId = setInterval(update, 1000);
@@ -85,19 +81,19 @@ async function releaseCurrentHoldIfAny() {
     try {
       await api.releaseHold(state.hold.hold_token);
     } catch {
-      // ignore if already expired/used
+      // ignore if expired
     }
     state.hold = null;
   }
 }
 
-/* ---------------- STEP 1: SEARCH & TRAIN LIST ---------------- */
+/* ---------------- STEP 1: SEARCH TRAINS ---------------- */
 function renderStep1() {
   const stage = document.getElementById("portal-stage");
   const stOpts = (selected) =>
     `<option value="ALL" ${selected === "ALL" ? "selected" : ""}>All Stations</option>` +
     state.stations
-      .map((s) => `<option value="${s.code}" ${selected === s.code ? "selected" : ""}>${s.city} (${s.code}) — ${s.name}</option>`)
+      .map((s) => `<option value="${s.code}" ${selected === s.code ? "selected" : ""}>${s.city} (${s.code})</option>`)
       .join("");
 
   const trainCardsHtml = state.trains.length
@@ -107,20 +103,17 @@ function renderStep1() {
       <div class="glass-panel train-card">
         <div class="train-card-top">
           <div>
-            <span class="badge-pill mono">${t.train_no} · ${t.train_type}</span>
-            <strong style="font-size:1.06rem; margin-left:8px;">${t.name}</strong>
+            <span class="badge-pill mono">${t.train_no}</span>
+            <strong style="font-size:1.04rem; margin-left:8px;">${t.name}</strong>
           </div>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            ${t.has_pantry ? `<span class="pill-hit">Pantry / E-Catering</span>` : ""}
-            <span class="badge-pill">${t.running_days.length === 7 ? "Runs Daily" : t.running_days.join(" · ")}</span>
-          </div>
+          <span class="badge-pill">${t.train_type} · ${t.duration_label}</span>
         </div>
         <div class="train-schedule-row">
           <div class="time-block">
             <strong>${t.departure_time}</strong>
             <span>${t.source_name} (${t.source_code})</span>
           </div>
-          <div class="duration-line">${t.duration_label} · ${t.distance_km} km</div>
+          <div class="duration-line">${t.distance_km} km</div>
           <div class="time-block" style="text-align:right;">
             <strong>${t.arrival_time}</strong>
             <span>${t.dest_name} (${t.dest_code})</span>
@@ -136,9 +129,8 @@ function renderStep1() {
                 <strong class="mono" style="color:var(--mocha);">${money(c.total_fare_1pax)}</strong>
               </div>
               <div style="font-size:0.76rem; font-weight:800; color:${c.available_seats > 10 ? "var(--hit-color)" : c.available_seats > 0 ? "var(--warn-color)" : "var(--miss-color)"};">
-                ${c.available_seats > 0 ? `AVAILABLE ${c.available_seats}` : "WL / FULL"}
+                ${c.available_seats > 0 ? `Available: ${c.available_seats}` : "Full"}
               </div>
-              <div style="font-size:0.7rem; color:#5C4B42;">Coaches: ${c.coaches.join(", ")}</div>
             </button>`
             )
             .join("")}
@@ -146,42 +138,42 @@ function renderStep1() {
       </div>`
         )
         .join("")
-    : `<div class="glass-panel section-card"><p class="section-sub">No direct trains found for that route. Try setting Origin/Destination to "All Stations" or swapping routes.</p></div>`;
+    : `<div class="glass-panel section-card"><p class="section-sub">No trains found for that route. Try "All Stations".</p></div>`;
 
   stage.innerHTML = `
     <section class="glass-panel section-card">
       <div class="section-header">
         <div>
-          <h2>Book Railway Tickets</h2>
-          <span class="section-sub">Search live trains across India · Every search &amp; seat check runs on our L1/L2 Cache &amp; TLB engine</span>
+          <h2>Find &amp; Book Trains</h2>
+          <span class="section-sub">Pick origin, destination, date, and quota — then tap any available class to pick seats</span>
         </div>
-        <span class="badge-pill">${state.search.quota} QUOTA · ${state.trains.length} Trains</span>
+        <span class="badge-pill">${state.trains.length} Trains</span>
       </div>
       <div class="search-bar-grid">
-        <div class="field"><label for="rail-src">From Station</label><select id="rail-src">${stOpts(state.search.source_code)}</select></div>
-        <button id="btn-swap-stations" class="swap-btn" title="Swap Origin & Destination">⇄</button>
-        <div class="field"><label for="rail-dst">To Station</label><select id="rail-dst">${stOpts(state.search.dest_code)}</select></div>
-        <div class="field"><label for="rail-date">Journey Date</label><input id="rail-date" type="date" value="${state.search.journey_date}" /></div>
+        <div class="field"><label for="rail-src">From</label><select id="rail-src">${stOpts(state.search.source_code)}</select></div>
+        <button id="btn-swap-stations" class="swap-btn" title="Swap Stations">⇄</button>
+        <div class="field"><label for="rail-dst">To</label><select id="rail-dst">${stOpts(state.search.dest_code)}</select></div>
+        <div class="field"><label for="rail-date">Date</label><input id="rail-date" type="date" value="${state.search.journey_date}" /></div>
         <div class="field"><label for="rail-quota">Quota</label>
           <select id="rail-quota">
-            <option value="GENERAL" ${state.search.quota === "GENERAL" ? "selected" : ""}>GENERAL</option>
-            <option value="TATKAL" ${state.search.quota === "TATKAL" ? "selected" : ""}>TATKAL (10 AM Surge)</option>
-            <option value="LADIES" ${state.search.quota === "LADIES" ? "selected" : ""}>LADIES</option>
-            <option value="SENIOR_CITIZEN" ${state.search.quota === "SENIOR_CITIZEN" ? "selected" : ""}>SENIOR CITIZEN</option>
+            <option value="GENERAL" ${state.search.quota === "GENERAL" ? "selected" : ""}>General</option>
+            <option value="TATKAL" ${state.search.quota === "TATKAL" ? "selected" : ""}>Tatkal</option>
+            <option value="LADIES" ${state.search.quota === "LADIES" ? "selected" : ""}>Ladies</option>
+            <option value="SENIOR_CITIZEN" ${state.search.quota === "SENIOR_CITIZEN" ? "selected" : ""}>Senior Citizen</option>
           </select>
         </div>
         <div class="field"><label for="rail-cls">Class</label>
           <select id="rail-cls">
-            <option value="ALL" ${state.search.class_code === "ALL" ? "selected" : ""}>All Classes</option>
-            <option value="1A" ${state.search.class_code === "1A" ? "selected" : ""}>1A (First AC)</option>
-            <option value="2A" ${state.search.class_code === "2A" ? "selected" : ""}>2A (AC 2 Tier)</option>
-            <option value="3A" ${state.search.class_code === "3A" ? "selected" : ""}>3A (AC 3 Tier)</option>
-            <option value="SL" ${state.search.class_code === "SL" ? "selected" : ""}>SL (Sleeper)</option>
-            <option value="CC" ${state.search.class_code === "CC" ? "selected" : ""}>CC (Chair Car)</option>
-            <option value="EC" ${state.search.class_code === "EC" ? "selected" : ""}>EC (Exec Chair)</option>
+            <option value="ALL" ${state.search.class_code === "ALL" ? "selected" : ""}>All</option>
+            <option value="1A" ${state.search.class_code === "1A" ? "selected" : ""}>1A</option>
+            <option value="2A" ${state.search.class_code === "2A" ? "selected" : ""}>2A</option>
+            <option value="3A" ${state.search.class_code === "3A" ? "selected" : ""}>3A</option>
+            <option value="SL" ${state.search.class_code === "SL" ? "selected" : ""}>SL</option>
+            <option value="CC" ${state.search.class_code === "CC" ? "selected" : ""}>CC</option>
+            <option value="EC" ${state.search.class_code === "EC" ? "selected" : ""}>EC</option>
           </select>
         </div>
-        <button id="btn-search-trains" class="btn-primary" style="height:38px;">Search Trains</button>
+        <button id="btn-search-trains" class="btn-primary" style="height:38px;">Search</button>
       </div>
     </section>
     <div id="trains-results-list">${trainCardsHtml}</div>
@@ -205,10 +197,8 @@ function renderStep1() {
 
   document.querySelectorAll(".pick-class-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const trainNo = btn.dataset.train;
-      const cls = btn.dataset.class;
-      state.selectedTrain = state.trains.find((x) => x.train_no === trainNo);
-      state.selectedClass = cls;
+      state.selectedTrain = state.trains.find((x) => x.train_no === btn.dataset.train);
+      state.selectedClass = btn.dataset.class;
       state.selectedSeats = [];
       await openSeatMap();
     });
@@ -227,7 +217,7 @@ async function loadTrains() {
   }
 }
 
-/* ---------------- STEP 2: INTERACTIVE COACH SEAT-MAP ---------------- */
+/* ---------------- STEP 2: PICK SEATS ---------------- */
 async function openSeatMap() {
   try {
     const res = await api.getSeatMap(
@@ -255,7 +245,7 @@ async function refreshQuotePreview() {
       class_code: state.selectedClass,
       quota: state.search.quota,
       passengers_count: paxCount,
-      insurance_opted: state.insuranceOpted,
+      insurance_opted: true,
     });
   } catch {
     state.quote = null;
@@ -278,19 +268,17 @@ function renderStep2() {
     state.selectedSeats.some((s) => s.coach === coach && s.berth_no === bno);
 
   const selectedBadges = state.selectedSeats.length
-    ? state.selectedSeats
-        .map((s) => `<span class="badge-pill mono">${s.coach}-${s.berth_no} (${s.berth_type})</span>`)
-        .join("")
-    : `<span class="section-sub">Click up to 6 green/white available berths below</span>`;
+    ? state.selectedSeats.map((s) => `<span class="badge-pill mono">${s.coach}-${s.berth_no} (${s.berth_type})</span>`).join("")
+    : `<span class="section-sub">Tap 1–6 available berths below</span>`;
 
   stage.innerHTML = `
     <section class="glass-panel section-card">
       <div class="section-header">
         <div>
           <h2>${sm.train_no} · ${sm.train_name} (${state.selectedClass})</h2>
-          <span class="section-sub">Journey Date: ${sm.journey_date} · Quota: ${state.search.quota} · Spatial-locality seat-map cached in L1/L2</span>
+          <span class="section-sub">Date: ${sm.journey_date} · Quota: ${state.search.quota}</span>
         </div>
-        <button id="btn-back-search" class="btn-secondary">&larr; Back to Trains</button>
+        <button id="btn-back-search" class="btn-secondary">&larr; Back</button>
       </div>
 
       <div class="coach-tabs">
@@ -298,17 +286,10 @@ function renderStep2() {
           .map(
             (c) => `
           <button class="nav-tab coach-tab-btn ${c.coach === coachObj.coach ? "active" : ""}" data-coach="${c.coach}">
-            Coach ${c.coach} <span class="mono" style="opacity:0.85;">(${c.available_count}/${c.total_count})</span>
+            Coach ${c.coach} (${c.available_count} free)
           </button>`
           )
           .join("")}
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px; font-size:0.78rem; font-weight:700;">
-        <span class="badge-pill">□ Available</span>
-        <span class="badge-pill" style="background:var(--mocha); color:#fff;">■ Selected</span>
-        <span class="badge-pill" style="opacity:0.6;">▤ Booked</span>
-        <span class="badge-pill" style="background:var(--warn-bg); color:var(--warn-color);">◷ Held</span>
       </div>
 
       <div class="coach-shell">
@@ -317,7 +298,7 @@ function renderStep2() {
             .map(
               (bay, idx) => `
             <div class="bay-card">
-              <div class="bay-title">Bay ${idx + 1} · Coach ${coachObj.coach}</div>
+              <div class="bay-title">Bay ${idx + 1}</div>
               <div class="berth-grid">
                 ${bay
                   .map((b) => {
@@ -338,19 +319,14 @@ function renderStep2() {
       </div>
 
       <div class="glass-subcard" style="margin-top:16px; padding:14px 18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
-        <div>
-          <div style="font-size:0.76rem; font-weight:800; color:var(--mocha); text-transform:uppercase; margin-bottom:6px;">
-            Selected Berths (${state.selectedSeats.length}/6)
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">${selectedBadges}</div>
-        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">${selectedBadges}</div>
         <div style="display:flex; align-items:center; gap:14px;">
           <div style="text-align:right;">
-            <div style="font-size:0.74rem; color:var(--mocha); font-weight:700;">Estimated Total (${Math.max(1, state.selectedSeats.length)} pax)</div>
-            <div id="seat-quote-total" class="mono" style="font-size:1.25rem; font-weight:800;">${state.quote ? money(state.quote.total_payable) : "--"}</div>
+            <div style="font-size:0.74rem; color:var(--mocha); font-weight:700;">Total (${Math.max(1, state.selectedSeats.length)} pax)</div>
+            <div class="mono" style="font-size:1.25rem; font-weight:800;">${state.quote ? money(state.quote.total_payable) : "--"}</div>
           </div>
           <button id="btn-lock-seats" class="btn-primary" ${state.selectedSeats.length === 0 ? "disabled" : ""}>
-            Lock Berths &amp; Continue &rarr;
+            Continue to Pay &rarr;
           </button>
         </div>
       </div>
@@ -380,7 +356,7 @@ function renderStep2() {
         state.selectedSeats.splice(idx, 1);
       } else {
         if (state.selectedSeats.length >= 6) {
-          onErrorCb("Maximum 6 passengers allowed per IRCTC PNR booking.");
+          onErrorCb("Maximum 6 seats per booking.");
           return;
         }
         state.selectedSeats.push({ coach, berth_no: bno, berth_type: btype });
@@ -406,13 +382,13 @@ function renderStep2() {
         age: state.passengers[i]?.age || "",
         gender: state.passengers[i]?.gender || "M",
         berth_pref: s.berth_type,
-        meal_pref: state.selectedTrain.has_pantry ? "Veg Meal" : "None",
+        meal_pref: "None",
         seat: s,
       }));
       await refreshQuotePreview();
       state.step = 3;
       renderStepper();
-      renderStep3();
+      renderStep3Checkout();
       startHoldTimer();
     } catch (err) {
       onErrorCb(err.message);
@@ -421,208 +397,36 @@ function renderStep2() {
   });
 }
 
-/* ---------------- STEP 3: PASSENGER MANIFEST ---------------- */
-function renderFareSummaryCard() {
+/* ---------------- STEP 3: COMBINED PASSENGERS & PAYMENT ---------------- */
+function renderStep3Checkout() {
+  const stage = document.getElementById("portal-stage");
   const q = state.quote;
-  if (!q) return "";
-  return `
-    <div class="glass-panel section-card" style="position:sticky; top:16px;">
-      <div class="section-header">
-        <div>
-          <h3>Fare &amp; Tax Summary</h3>
-          <span class="section-sub">${state.selectedTrain.train_no} · ${state.selectedClass} · ${state.search.quota}</span>
-        </div>
-        <span class="badge-pill mono">Lock <span id="hold-countdown">05:00</span></span>
-      </div>
-      <div class="table-wrap" style="margin-bottom:12px;">
-        <table class="glass-table">
-          <tbody>
-            <tr><td>Ticket Base Fare (${q.passengers_count} pax)</td><td class="mono" style="text-align:right;">${money(q.base_fare_total)}</td></tr>
-            <tr><td>Tatkal Surcharge</td><td class="mono" style="text-align:right;">${money(q.tatkal_surcharge)}</td></tr>
-            <tr><td>GST (${q.gst_amount > 0 ? "5%" : "0%"})</td><td class="mono" style="text-align:right;">${money(q.gst_amount)}</td></tr>
-            <tr><td>IRCTC Convenience Fee</td><td class="mono" style="text-align:right;">${money(q.convenience_fee)}</td></tr>
-            <tr><td>Travel Insurance</td><td class="mono" style="text-align:right;">${money(q.insurance_fee)}</td></tr>
-            <tr><th>Total Payable</th><th class="mono" style="text-align:right; font-size:1rem;">${money(q.total_payable)}</th></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="glass-subcard" style="padding:10px 12px; font-size:0.75rem;">
-        <div><strong>IEEE 754 FP32 Ledger:</strong> <span class="mono">${q.fp32_hex}</span></div>
-        <div>Rounding Drift: <span class="mono">₹${q.rounding_drift_inr.toExponential(3)}</span> · ALU: <span class="mono">${q.alu_cycles} cyc</span></div>
-      </div>
-    </div>`;
-}
-
-function renderStep3() {
-  const stage = document.getElementById("portal-stage");
-  stage.innerHTML = `
-    <div class="checkout-grid">
-      <section class="glass-panel section-card">
-        <div class="section-header">
-          <div>
-            <h2>Passenger Details &amp; Contact</h2>
-            <span class="section-sub">Berths locked atomically in SQLite WAL inventory</span>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button id="btn-autofill-pax" class="btn-secondary">Auto-Fill Sample</button>
-            <button id="btn-back-seats" class="btn-secondary">&larr; Release &amp; Change Berths</button>
-          </div>
-        </div>
-
-        ${state.passengers
-          .map(
-            (p, idx) => `
-          <div class="glass-subcard" style="padding:14px; margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <strong>Passenger ${idx + 1}</strong>
-              <span class="badge-pill mono">Locked: ${p.seat.coach}-${p.seat.berth_no} (${p.seat.berth_type})</span>
-            </div>
-            <div class="config-grid">
-              <div class="field"><label>Full Name</label><input class="pax-name" data-idx="${idx}" type="text" placeholder="e.g. Aarav Sharma" value="${p.name}" /></div>
-              <div class="field"><label>Age</label><input class="pax-age" data-idx="${idx}" type="number" min="1" max="120" placeholder="28" value="${p.age}" /></div>
-              <div class="field"><label>Gender</label>
-                <select class="pax-gender" data-idx="${idx}">
-                  <option value="M" ${p.gender === "M" ? "selected" : ""}>Male</option>
-                  <option value="F" ${p.gender === "F" ? "selected" : ""}>Female</option>
-                  <option value="T" ${p.gender === "T" ? "selected" : ""}>Transgender</option>
-                </select>
-              </div>
-              <div class="field"><label>Meal Choice</label>
-                <select class="pax-meal" data-idx="${idx}">
-                  <option value="Veg Meal" ${p.meal_pref === "Veg Meal" ? "selected" : ""}>Veg Meal</option>
-                  <option value="Non-Veg Meal" ${p.meal_pref === "Non-Veg Meal" ? "selected" : ""}>Non-Veg Meal</option>
-                  <option value="None" ${p.meal_pref === "None" ? "selected" : ""}>No Meal</option>
-                </select>
-              </div>
-            </div>
-          </div>`
-          )
-          .join("")}
-
-        <div class="glass-subcard" style="padding:14px; margin-bottom:14px;">
-          <strong style="display:block; margin-bottom:10px;">Ticket Delivery &amp; Insurance</strong>
-          <div class="config-grid">
-            <div class="field"><label for="pax-email">E-Ticket Email</label><input id="pax-email" type="email" value="${state.contactEmail}" /></div>
-            <div class="field"><label for="pax-phone">Mobile Number</label><input id="pax-phone" type="tel" value="${state.contactPhone}" /></div>
-            <div class="field" style="justify-content:center;">
-              <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-size:0.84rem; cursor:pointer;">
-                <input id="pax-insurance" type="checkbox" ${state.insuranceOpted ? "checked" : ""} style="width:auto;" />
-                Opt Travel Insurance (₹0.45/pax)
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex; justify-content:flex-end;">
-          <button id="btn-to-payment" class="btn-primary">Proceed to Payment Portal &rarr;</button>
-        </div>
-      </section>
-
-      <div>${renderFareSummaryCard()}</div>
-    </div>
-  `;
-
-  startHoldTimer();
-
-  const syncPaxInputs = () => {
-    document.querySelectorAll(".pax-name").forEach((el) => (state.passengers[el.dataset.idx].name = el.value));
-    document.querySelectorAll(".pax-age").forEach((el) => (state.passengers[el.dataset.idx].age = el.value));
-    document.querySelectorAll(".pax-gender").forEach((el) => (state.passengers[el.dataset.idx].gender = el.value));
-    document.querySelectorAll(".pax-meal").forEach((el) => (state.passengers[el.dataset.idx].meal_pref = el.value));
-    state.contactEmail = document.getElementById("pax-email").value;
-    state.contactPhone = document.getElementById("pax-phone").value;
-  };
-
-  document.getElementById("btn-autofill-pax").addEventListener("click", () => {
-    const sampleNames = ["Aarav Sharma", "Ananya Rao", "Rohan Kulkarni", "Meera Nair", "Vikram Joshi", "Kavya Iyer"];
-    state.passengers.forEach((p, i) => {
-      p.name = sampleNames[i % sampleNames.length];
-      p.age = 24 + i * 3;
-      p.gender = i % 2 === 0 ? "M" : "F";
-    });
-    renderStep3();
-  });
-
-  document.getElementById("pax-insurance").addEventListener("change", async (e) => {
-    syncPaxInputs();
-    state.insuranceOpted = e.target.checked;
-    await refreshQuotePreview();
-    renderStep3();
-  });
-
-  document.getElementById("btn-back-seats").addEventListener("click", async () => {
-    await releaseCurrentHoldIfAny();
-    await openSeatMap();
-  });
-
-  document.getElementById("btn-to-payment").addEventListener("click", () => {
-    syncPaxInputs();
-    for (let i = 0; i < state.passengers.length; i++) {
-      const p = state.passengers[i];
-      if (!p.name.trim() || !p.age || Number(p.age) < 1 || Number(p.age) > 120) {
-        onErrorCb(`Please enter a valid name and age (1–120) for Passenger ${i + 1}.`);
-        return;
-      }
-    }
-    state.step = 4;
-    renderStepper();
-    renderStep4();
-  });
-}
-
-/* ---------------- STEP 4: PAYMENT PORTAL ---------------- */
-function renderStep4() {
-  const stage = document.getElementById("portal-stage");
   const m = state.paymentMethod;
 
-  let methodBody = "";
+  let payInputs = "";
   if (m === "UPI") {
-    methodBody = `
-      <div style="display:grid; grid-template-columns:1.3fr 0.9fr; gap:14px; align-items:center;">
-        <div>
-          <div class="field" style="margin-bottom:10px;">
-            <label for="pay-upi-id">Enter UPI ID / VPA</label>
-            <input id="pay-upi-id" type="text" placeholder="username@okaxis" value="ruthwin@okaxis" />
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button class="btn-secondary upi-quick" data-vpa="ruthwin@okaxis">@okaxis</button>
-            <button class="btn-secondary upi-quick" data-vpa="passenger@ybl">@ybl</button>
-            <button class="btn-secondary upi-quick" data-vpa="railuser@oksbi">@oksbi</button>
-          </div>
-        </div>
-        <div class="glass-subcard" style="padding:12px; text-align:center;">
-          <svg viewBox="0 0 100 100" width="96" height="96" aria-label="Dynamic Payment QR">
-            <rect width="100" height="100" rx="8" fill="#FFF"/>
-            <rect x="8" y="8" width="26" height="26" fill="#261810"/><rect x="13" y="13" width="16" height="16" fill="#FFF"/><rect x="17" y="17" width="8" height="8" fill="#6F4E37"/>
-            <rect x="66" y="8" width="26" height="26" fill="#261810"/><rect x="71" y="13" width="16" height="16" fill="#FFF"/><rect x="75" y="17" width="8" height="8" fill="#6F4E37"/>
-            <rect x="8" y="66" width="26" height="26" fill="#261810"/><rect x="13" y="71" width="16" height="16" fill="#FFF"/><rect x="17" y="75" width="8" height="8" fill="#6F4E37"/>
-            <rect x="42" y="14" width="14" height="14" fill="#6F4E37"/><rect x="42" y="38" width="16" height="16" fill="#261810"/>
-            <rect x="66" y="44" width="22" height="12" fill="#6F4E37"/><rect x="44" y="66" width="14" height="24" fill="#261810"/>
-            <rect x="68" y="68" width="22" height="22" fill="#7A639E"/>
-          </svg>
-          <div style="font-size:0.72rem; font-weight:800; color:var(--mocha); margin-top:4px;">Scan UPI QR</div>
-        </div>
+    payInputs = `
+      <div class="field" style="margin-bottom:8px;">
+        <label for="pay-upi-id">UPI ID</label>
+        <input id="pay-upi-id" type="text" value="passenger@okaxis" />
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-secondary upi-quick" data-vpa="passenger@okaxis">@okaxis</button>
+        <button class="btn-secondary upi-quick" data-vpa="railuser@ybl">@ybl</button>
+        <button class="btn-secondary upi-quick" data-vpa="railmitra@oksbi">@oksbi</button>
       </div>`;
   } else if (m === "CARD") {
-    methodBody = `
+    payInputs = `
       <div class="config-grid">
-        <div class="field" style="grid-column:span 2;"><label for="pay-card-num">Card Number</label><input id="pay-card-num" type="text" placeholder="4532 1200 8899 4242" value="4532 1200 8899 4242" /></div>
-        <div class="field"><label for="pay-card-exp">Expiry (MM/YY)</label><input id="pay-card-exp" type="text" placeholder="08/29" value="08/29" /></div>
-        <div class="field"><label for="pay-card-cvv">CVV</label><input id="pay-card-cvv" type="password" placeholder="123" value="424" /></div>
+        <div class="field" style="grid-column:span 2;"><label for="pay-card-num">Card Number</label><input id="pay-card-num" type="text" value="4532 1200 8899 4242" /></div>
+        <div class="field"><label for="pay-card-exp">Expiry</label><input id="pay-card-exp" type="text" value="08/29" /></div>
+        <div class="field"><label for="pay-card-cvv">CVV</label><input id="pay-card-cvv" type="password" value="424" /></div>
       </div>`;
   } else if (m === "NETBANKING") {
     const banks = ["SBI", "HDFC", "ICICI", "AXIS", "KOTAK"];
-    methodBody = `
-      <div class="bank-grid">
-        ${banks.map((b) => `<button class="bank-card ${state.selectedBank === b ? "active" : ""}" data-bank="${b}">${b}</button>`).join("")}
-      </div>`;
+    payInputs = `<div class="bank-grid">${banks.map((b) => `<button class="bank-card ${state.selectedBank === b ? "active" : ""}" data-bank="${b}">${b}</button>`).join("")}</div>`;
   } else {
-    methodBody = `
-      <div class="field">
-        <label for="pay-wallet-id">IRCTC Rail eWallet Account</label>
-        <input id="pay-wallet-id" type="text" value="IRCTC-WALLET-9012" />
-      </div>
-      <p class="section-sub" style="margin-top:8px;">Available Simulated Balance: <strong class="mono">₹25,000.00</strong></p>`;
+    payInputs = `<div class="field"><label for="pay-wallet-id">RailMitra Wallet ID</label><input id="pay-wallet-id" type="text" value="RM-WALLET-9012" /></div>`;
   }
 
   stage.innerHTML = `
@@ -630,45 +434,116 @@ function renderStep4() {
       <section class="glass-panel section-card">
         <div class="section-header">
           <div>
-            <h2>RailMitra Secure Payment Gateway</h2>
-            <span class="section-sub">256-bit TLS · Atomic PNR issuance &amp; DMA NVMe ledger persistence</span>
+            <h2>Passengers &amp; Payment</h2>
+            <span class="section-sub">Enter passenger info, choose payment mode, and confirm ticket</span>
           </div>
-          <button id="btn-back-pax" class="btn-secondary">&larr; Back to Passengers</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-autofill-pax" class="btn-secondary">Quick Fill</button>
+            <button id="btn-back-seats" class="btn-secondary">&larr; Change Seats</button>
+          </div>
         </div>
 
+        ${state.passengers
+          .map(
+            (p, idx) => `
+          <div class="glass-subcard" style="padding:12px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.84rem;">
+              <strong>Passenger ${idx + 1}</strong>
+              <span class="badge-pill mono">${p.seat.coach}-${p.seat.berth_no} (${p.seat.berth_type})</span>
+            </div>
+            <div class="config-grid">
+              <div class="field"><label>Name</label><input class="pax-name" data-idx="${idx}" type="text" placeholder="Full Name" value="${p.name}" /></div>
+              <div class="field"><label>Age</label><input class="pax-age" data-idx="${idx}" type="number" min="1" max="120" placeholder="25" value="${p.age}" /></div>
+              <div class="field"><label>Gender</label>
+                <select class="pax-gender" data-idx="${idx}">
+                  <option value="M" ${p.gender === "M" ? "selected" : ""}>Male</option>
+                  <option value="F" ${p.gender === "F" ? "selected" : ""}>Female</option>
+                  <option value="T" ${p.gender === "T" ? "selected" : ""}>Other</option>
+                </select>
+              </div>
+            </div>
+          </div>`
+          )
+          .join("")}
+
+        <div class="config-grid" style="margin-bottom: 14px;">
+          <div class="field"><label for="pax-email">Email</label><input id="pax-email" type="email" value="${state.contactEmail}" /></div>
+          <div class="field"><label for="pax-phone">Mobile</label><input id="pax-phone" type="tel" value="${state.contactPhone}" /></div>
+        </div>
+
+        <h3 style="margin: 10px 0 8px;">Payment Method</h3>
         <div class="pay-method-tabs">
-          <button class="pay-tab-btn ${m === "UPI" ? "active" : ""}" data-method="UPI">UPI / QR</button>
-          <button class="pay-tab-btn ${m === "CARD" ? "active" : ""}" data-method="CARD">Credit / Debit Card</button>
-          <button class="pay-tab-btn ${m === "NETBANKING" ? "active" : ""}" data-method="NETBANKING">Net Banking</button>
-          <button class="pay-tab-btn ${m === "EWALLET" ? "active" : ""}" data-method="EWALLET">Rail eWallet</button>
+          <button class="pay-tab-btn ${m === "UPI" ? "active" : ""}" data-method="UPI">UPI</button>
+          <button class="pay-tab-btn ${m === "CARD" ? "active" : ""}" data-method="CARD">Card</button>
+          <button class="pay-tab-btn ${m === "NETBANKING" ? "active" : ""}" data-method="NETBANKING">NetBanking</button>
+          <button class="pay-tab-btn ${m === "EWALLET" ? "active" : ""}" data-method="EWALLET">Wallet</button>
         </div>
 
-        <div class="glass-subcard" style="padding:16px; margin-bottom:14px;">${methodBody}</div>
-
-        <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; font-weight:700; color:var(--miss-color); margin-bottom:14px; cursor:pointer;">
-          <input id="pay-sim-fail" type="checkbox" />
-          Simulate Bank Timeout (verify failed payment keeps seat hold intact for retry)
-        </label>
-
-        <div id="pay-progress-box" style="display:none; margin-bottom:12px;" class="glass-subcard"></div>
+        <div class="glass-subcard" style="padding:14px; margin-bottom:14px;">${payInputs}</div>
 
         <div style="display:flex; justify-content:flex-end;">
           <button id="btn-pay-now" class="btn-primary" style="font-size:0.95rem; padding:12px 24px;">
-            Pay ${money(state.quote?.total_payable)} Securely
+            Pay ${money(q?.total_payable)} &amp; Book Ticket
           </button>
         </div>
       </section>
 
-      <div>${renderFareSummaryCard()}</div>
+      <div class="glass-panel section-card" style="position:sticky; top:16px;">
+        <div class="section-header">
+          <div>
+            <h3>Fare Summary</h3>
+            <span class="section-sub">${state.selectedTrain.train_no} · ${state.selectedClass}</span>
+          </div>
+          <span class="badge-pill mono">Lock <span id="hold-countdown">05:00</span></span>
+        </div>
+        ${
+          q
+            ? `<div class="table-wrap">
+                <table class="glass-table">
+                  <tbody>
+                    <tr><td>Base Fare (${q.passengers_count} pax)</td><td class="mono" style="text-align:right;">${money(q.base_fare_total)}</td></tr>
+                    ${q.tatkal_surcharge > 0 ? `<tr><td>Tatkal Fee</td><td class="mono" style="text-align:right;">${money(q.tatkal_surcharge)}</td></tr>` : ""}
+                    <tr><td>GST &amp; Convenience</td><td class="mono" style="text-align:right;">${money(q.gst_amount + q.convenience_fee + q.insurance_fee)}</td></tr>
+                    <tr><th>Total Payable</th><th class="mono" style="text-align:right;">${money(q.total_payable)}</th></tr>
+                  </tbody>
+                </table>
+              </div>`
+            : ""
+        }
+      </div>
     </div>
   `;
 
   startHoldTimer();
 
+  const syncInputs = () => {
+    document.querySelectorAll(".pax-name").forEach((el) => (state.passengers[el.dataset.idx].name = el.value));
+    document.querySelectorAll(".pax-age").forEach((el) => (state.passengers[el.dataset.idx].age = el.value));
+    document.querySelectorAll(".pax-gender").forEach((el) => (state.passengers[el.dataset.idx].gender = el.value));
+    state.contactEmail = document.getElementById("pax-email").value;
+    state.contactPhone = document.getElementById("pax-phone").value;
+  };
+
+  document.getElementById("btn-autofill-pax").addEventListener("click", () => {
+    const names = ["Aarav Sharma", "Ananya Rao", "Rohan Kulkarni", "Meera Nair", "Vikram Joshi", "Kavya Iyer"];
+    state.passengers.forEach((p, i) => {
+      p.name = names[i % names.length];
+      p.age = 24 + i * 3;
+      p.gender = i % 2 === 0 ? "M" : "F";
+    });
+    renderStep3Checkout();
+  });
+
+  document.getElementById("btn-back-seats").addEventListener("click", async () => {
+    await releaseCurrentHoldIfAny();
+    await openSeatMap();
+  });
+
   document.querySelectorAll(".pay-tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
+      syncInputs();
       state.paymentMethod = btn.dataset.method;
-      renderStep4();
+      renderStep3Checkout();
     });
   });
 
@@ -680,83 +555,79 @@ function renderStep4() {
 
   document.querySelectorAll(".bank-card").forEach((btn) => {
     btn.addEventListener("click", () => {
+      syncInputs();
       state.selectedBank = btn.dataset.bank;
-      renderStep4();
+      renderStep3Checkout();
     });
   });
 
-  document.getElementById("btn-back-pax").addEventListener("click", () => {
-    state.step = 3;
-    renderStepper();
-    renderStep3();
+  document.getElementById("btn-pay-now").addEventListener("click", async () => {
+    syncInputs();
+    for (let i = 0; i < state.passengers.length; i++) {
+      const p = state.passengers[i];
+      if (!p.name.trim() || !p.age || Number(p.age) < 1 || Number(p.age) > 120) {
+        onErrorCb(`Enter a valid name and age for Passenger ${i + 1} (or click Quick Fill).`);
+        return;
+      }
+    }
+
+    let paymentDetails = {};
+    if (state.paymentMethod === "UPI") {
+      paymentDetails = { upi_id: document.getElementById("pay-upi-id").value };
+    } else if (state.paymentMethod === "CARD") {
+      paymentDetails = {
+        card_number: document.getElementById("pay-card-num").value,
+        expiry: document.getElementById("pay-card-exp").value,
+        cvv: document.getElementById("pay-card-cvv").value,
+      };
+    } else if (state.paymentMethod === "NETBANKING") {
+      paymentDetails = { bank_code: state.selectedBank };
+    } else {
+      paymentDetails = { wallet_id: document.getElementById("pay-wallet-id").value };
+    }
+
+    const btn = document.getElementById("btn-pay-now");
+    btn.disabled = true;
+    btn.textContent = "Booking Ticket...";
+
+    try {
+      const ticket = await api.bookAndPay({
+        hold_token: state.hold.hold_token,
+        train_no: state.selectedTrain.train_no,
+        journey_date: state.search.journey_date,
+        class_code: state.selectedClass,
+        quota: state.search.quota,
+        passengers: state.passengers.map((p) => ({
+          name: p.name,
+          age: Number(p.age),
+          gender: p.gender,
+          berth_pref: p.berth_pref,
+          meal_pref: "None",
+        })),
+        contact_email: state.contactEmail,
+        contact_phone: state.contactPhone,
+        payment_method: state.paymentMethod,
+        payment_details: paymentDetails,
+        insurance_opted: true,
+        simulate_gateway_failure: false,
+      });
+      stopHoldTimer();
+      state.hold = null;
+      state.confirmedTicket = ticket;
+      if (ticket.coa_telemetry) onTelemetryCb(ticket.coa_telemetry);
+      state.step = 4;
+      renderStepper();
+      renderStep4Ticket();
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = `Pay ${money(q?.total_payable)} & Book Ticket`;
+      onErrorCb(err.message);
+    }
   });
-
-  document.getElementById("btn-pay-now").addEventListener("click", executePayment);
 }
 
-async function executePayment() {
-  const btn = document.getElementById("btn-pay-now");
-  const prog = document.getElementById("pay-progress-box");
-  btn.disabled = true;
-  prog.style.display = "block";
-  prog.style.padding = "12px 14px";
-  prog.innerHTML = `<strong class="mono">Authorizing ${state.paymentMethod} → Computing IEEE 754 Ledger → Issuing PNR via DMA Burst...</strong>`;
-
-  let paymentDetails = {};
-  if (state.paymentMethod === "UPI") {
-    paymentDetails = { upi_id: document.getElementById("pay-upi-id").value };
-  } else if (state.paymentMethod === "CARD") {
-    paymentDetails = {
-      card_number: document.getElementById("pay-card-num").value,
-      expiry: document.getElementById("pay-card-exp").value,
-      cvv: document.getElementById("pay-card-cvv").value,
-    };
-  } else if (state.paymentMethod === "NETBANKING") {
-    paymentDetails = { bank_code: state.selectedBank };
-  } else {
-    paymentDetails = { wallet_id: document.getElementById("pay-wallet-id").value };
-  }
-
-  const simFail = document.getElementById("pay-sim-fail").checked;
-
-  try {
-    await new Promise((r) => setTimeout(r, 450));
-    const ticket = await api.bookAndPay({
-      hold_token: state.hold.hold_token,
-      train_no: state.selectedTrain.train_no,
-      journey_date: state.search.journey_date,
-      class_code: state.selectedClass,
-      quota: state.search.quota,
-      passengers: state.passengers.map((p) => ({
-        name: p.name,
-        age: Number(p.age),
-        gender: p.gender,
-        berth_pref: p.berth_pref,
-        meal_pref: p.meal_pref,
-      })),
-      contact_email: state.contactEmail,
-      contact_phone: state.contactPhone,
-      payment_method: state.paymentMethod,
-      payment_details: paymentDetails,
-      insurance_opted: state.insuranceOpted,
-      simulate_gateway_failure: simFail,
-    });
-    stopHoldTimer();
-    state.hold = null;
-    state.confirmedTicket = ticket;
-    if (ticket.coa_telemetry) onTelemetryCb(ticket.coa_telemetry);
-    state.step = 5;
-    renderStepper();
-    renderStep5();
-  } catch (err) {
-    prog.style.display = "none";
-    btn.disabled = false;
-    onErrorCb(err.message);
-  }
-}
-
-/* ---------------- STEP 5 & E-TICKET (ERS) RENDERER ---------------- */
-export function buildETicketHtml(ticketData, allowActions = true) {
+/* ---------------- STEP 4: E-TICKET (PNR) ---------------- */
+export function buildETicketHtml(ticketData, allowPrint = true) {
   const b = ticketData.booking;
   const pax = ticketData.passengers || [];
   const pays = ticketData.payments || [];
@@ -766,16 +637,16 @@ export function buildETicketHtml(ticketData, allowActions = true) {
     <div class="eticket-card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid rgba(111,78,55,0.2); padding-bottom:12px; margin-bottom:14px;">
         <div>
-          <div style="font-size:0.74rem; font-weight:800; color:var(--mocha); text-transform:uppercase;">Electronic Reservation Slip (ERS)</div>
+          <div style="font-size:0.74rem; font-weight:800; color:var(--mocha); text-transform:uppercase;">RailMitra E-Ticket</div>
           <div style="font-size:1.3rem; font-weight:800;" class="mono">PNR: ${b.pnr}</div>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
           <span class="${statusPill}" style="font-size:0.84rem; padding:5px 12px;">${b.status}</span>
-          ${allowActions ? `<button class="btn-secondary no-print" onclick="window.print()">Print E-Ticket</button>` : ""}
+          ${allowPrint ? `<button class="btn-secondary no-print" onclick="window.print()">Print</button>` : ""}
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:16px;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:14px;">
         <div class="glass-subcard" style="padding:10px 12px;">
           <div class="kpi-label">Train</div>
           <div><strong>${b.train_no} · ${b.train_name}</strong></div>
@@ -787,16 +658,15 @@ export function buildETicketHtml(ticketData, allowActions = true) {
           <div class="section-sub">Date: ${b.journey_date}</div>
         </div>
         <div class="glass-subcard" style="padding:10px 12px;">
-          <div class="kpi-label">Payment &amp; IEEE 754 Ledger</div>
+          <div class="kpi-label">Amount Paid</div>
           <div><strong class="mono">${money(b.total_paid)}</strong> ${b.refund_amount > 0 ? `<span class="pill-hit">Refund: ${money(b.refund_amount)}</span>` : ""}</div>
-          <div class="section-sub mono">FP32: ${b.fp32_hex}</div>
+          <div class="section-sub mono">${pays[0]?.method || "PAID"} · ${pays[0]?.tx_id || ""}</div>
         </div>
       </div>
 
-      <h4 style="margin:0 0 8px;">Passenger Manifest</h4>
-      <div class="table-wrap" style="margin-bottom:14px;">
+      <div class="table-wrap">
         <table class="glass-table">
-          <thead><tr><th>#</th><th>Name</th><th>Age/Sex</th><th>Coach</th><th>Berth</th><th>Meal</th><th>Status</th></tr></thead>
+          <thead><tr><th>#</th><th>Passenger</th><th>Age/Sex</th><th>Coach</th><th>Berth</th><th>Status</th></tr></thead>
           <tbody>
             ${pax
               .map(
@@ -807,31 +677,7 @@ export function buildETicketHtml(ticketData, allowActions = true) {
                 <td class="mono">${p.age} / ${p.gender}</td>
                 <td class="mono">${p.coach}</td>
                 <td class="mono">${p.berth_no} (${p.berth_type})</td>
-                <td>${p.meal_pref}</td>
                 <td><span class="${p.booking_status === "CNF" ? "pill-hit" : "pill-miss"}">${p.booking_status}</span></td>
-              </tr>`
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </div>
-
-      <h4 style="margin:0 0 8px;">Transaction Audit Log</h4>
-      <div class="table-wrap">
-        <table class="glass-table">
-          <thead><tr><th>Tx ID</th><th>Type</th><th>Method</th><th>Instrument</th><th>Gateway Ref</th><th>Amount</th><th>Status</th></tr></thead>
-          <tbody>
-            ${pays
-              .map(
-                (tx) => `
-              <tr>
-                <td class="mono">${tx.tx_id}</td>
-                <td>${tx.tx_type}</td>
-                <td>${tx.method}</td>
-                <td class="mono">${tx.masked_instrument}</td>
-                <td class="mono">${tx.gateway_ref}</td>
-                <td class="mono">${money(tx.amount)}</td>
-                <td><span class="pill-hit">${tx.status}</span></td>
               </tr>`
               )
               .join("")}
@@ -841,14 +687,14 @@ export function buildETicketHtml(ticketData, allowActions = true) {
     </div>`;
 }
 
-function renderStep5() {
+function renderStep4Ticket() {
   const stage = document.getElementById("portal-stage");
   stage.innerHTML = `
     <section class="glass-panel section-card">
       ${buildETicketHtml(state.confirmedTicket, true)}
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-top:16px;" class="no-print">
         <button id="btn-book-another" class="btn-primary">Book Another Ticket</button>
-        <button id="btn-goto-pnr" class="btn-secondary">Manage / Cancel in My Bookings</button>
+        <button id="btn-goto-pnr" class="btn-secondary">View in My Bookings</button>
       </div>
     </section>`;
 
@@ -859,25 +705,25 @@ function renderStep5() {
   });
 
   document.getElementById("btn-goto-pnr").addEventListener("click", () => {
-    document.querySelector('.nav-tab[data-tab="bookings"]').click();
+    document.querySelector('nav.nav-tabs .nav-tab[data-tab="bookings"]').click();
     loadPnrDetail(state.confirmedTicket.booking.pnr);
   });
 }
 
-/* ---------------- MY BOOKINGS & PNR MANAGEMENT ---------------- */
+/* ---------------- MY BOOKINGS & PNR ---------------- */
 export async function loadBookingsList() {
   try {
     const data = await api.listBookings();
     const rows = data.bookings || [];
     const box = document.getElementById("bookings-list-box");
     if (!rows.length) {
-      box.innerHTML = `<p class="section-sub">No tickets booked yet. Book a train in the "Book Tickets" tab to see persistent SQLite PNRs here.</p>`;
+      box.innerHTML = `<p class="section-sub">No tickets booked yet. Use "Book Tickets" to book your first journey.</p>`;
       return;
     }
     box.innerHTML = `
       <div class="table-wrap">
         <table class="glass-table">
-          <thead><tr><th>PNR</th><th>Train</th><th>Route</th><th>Date</th><th>Class / Quota</th><th>Pax</th><th>Paid</th><th>Status</th><th>Action</th></tr></thead>
+          <thead><tr><th>PNR</th><th>Train</th><th>Route</th><th>Date</th><th>Class</th><th>Paid</th><th>Status</th><th>Action</th></tr></thead>
           <tbody>
             ${rows
               .map(
@@ -887,11 +733,10 @@ export async function loadBookingsList() {
                 <td>${r.train_no} · ${r.train_name}</td>
                 <td class="mono">${r.source_code} &rarr; ${r.dest_code}</td>
                 <td class="mono">${r.journey_date}</td>
-                <td class="mono">${r.class_code} / ${r.quota}</td>
-                <td class="mono">${r.active_pax}/${r.total_pax}</td>
+                <td class="mono">${r.class_code}</td>
                 <td class="mono">${money(r.total_paid)}</td>
                 <td><span class="${r.status === "CONFIRMED" ? "pill-hit" : r.status === "PARTIAL_CANCELLED" ? "pill-warn" : "pill-miss"}">${r.status}</span></td>
-                <td><button class="btn-secondary view-pnr-btn" data-pnr="${r.pnr}">Inspect / Cancel</button></td>
+                <td><button class="btn-secondary view-pnr-btn" data-pnr="${r.pnr}">View / Cancel</button></td>
               </tr>`
               )
               .join("")}
@@ -916,19 +761,12 @@ export async function loadPnrDetail(pnr) {
 
     const cancelPanel = activePax.length
       ? `
-      <div class="glass-subcard" style="padding:14px; margin-top:14px;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <strong>Cancel Ticket &amp; Process Instant Refund</strong>
-            <div class="section-sub">Releases berths back to coach inventory &amp; computes IRCTC refund via IEEE 754 ALU</div>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <label style="font-size:0.78rem; font-weight:700;">Hours Prior:
-              <input id="cancel-hrs-input" type="number" value="24" min="0" max="240" style="width:70px; padding:6px; border-radius:8px; border:1px solid rgba(111,78,55,0.28);" />
-            </label>
-            <button id="btn-cancel-full" class="btn-danger-soft" data-pnr="${data.booking.pnr}">Cancel All Active (${activePax.length})</button>
-          </div>
+      <div class="glass-subcard" style="padding:14px; margin-top:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <strong>Cancel Ticket</strong>
+          <div class="section-sub">Frees seats immediately and issues an instant refund</div>
         </div>
+        <button id="btn-cancel-full" class="btn-danger-soft" data-pnr="${data.booking.pnr}">Cancel Ticket (${activePax.length} Pax)</button>
       </div>`
       : "";
 
@@ -938,8 +776,7 @@ export async function loadPnrDetail(pnr) {
     if (cancelBtn) {
       cancelBtn.addEventListener("click", async () => {
         try {
-          const hrs = Number(document.getElementById("cancel-hrs-input").value || 24);
-          const res = await api.cancelBooking({ pnr: cancelBtn.dataset.pnr, hours_before_departure: hrs });
+          const res = await api.cancelBooking({ pnr: cancelBtn.dataset.pnr, hours_before_departure: 24 });
           if (res.coa_telemetry) onTelemetryCb(res.coa_telemetry);
           await loadPnrDetail(cancelBtn.dataset.pnr);
           await loadBookingsList();
