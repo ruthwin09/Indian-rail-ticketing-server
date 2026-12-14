@@ -1,0 +1,31 @@
+/* Educational motion: tied to actual request state and simulation results. */
+#operation-journey[hidden] { display: none; }
+#operation-journey { margin: 14px 0; padding: 16px; border: 1px solid rgba(111,78,55,.22); background:rgba(255,255,255,.78); border-radius:18px; }
+.operation-heading { font-weight:800; margin-bottom:12px; color:#4a3222; }
+.operation-track { display:flex; flex-wrap:wrap; gap:8px; }
+.operation-phase { display:flex; align-items:center; gap:7px; border:1px solid #dfd2c9; border-radius:999px; padding:8px 12px; opacity:.55; font-size:.82rem; transition:opacity .25s, background .25s, transform .25s; }
+.operation-circle { display:grid; place-items:center; height:23px; width:23px; border-radius:50%; background:#e6e0f0; font-weight:800; }
+.operation-phase.is-active { opacity:1; background:#f4e9ff; transform:translateY(-2px); box-shadow:0 6px 18px rgba(111,78,55,.13); }
+.operation-phase.is-active .operation-circle { background:#6f4e37; color:#fff; animation:operation-pulse 1s infinite; }
+.operation-phase.is-complete { opacity:1; background:#e1f3e8; }
+.operation-phase.is-complete .operation-circle { background:#2e6f5e; color:#fff; }
+.operation-note { margin:11px 0 0; font-size:.83rem; color:#5c4b42; }
+.has-error .operation-note { color:#9e3d36; }
+.memory-tour { margin:12px 0 4px; padding:18px; border-radius:18px; background:linear-gradient(125deg,rgba(255,255,255,.8),rgba(230,224,240,.7)); border:1px solid rgba(111,78,55,.17); }
+.memory-tour-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.memory-tour-header h4 { margin:0; }
+.memory-tour-actions { display:flex; gap:8px; }
+.memory-tour-track { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; margin-top:18px; }
+.memory-tour-node { cursor:pointer; font:inherit; min-width:0; text-align:left; display:flex; flex-direction:column; gap:7px; border:1px solid #d8c8bf; border-radius:14px; padding:12px; background:rgba(255,255,255,.67); color:#4a3222; transition:transform .25s,box-shadow .25s,background .25s; }
+.memory-tour-node strong { font-size:.8rem; }
+.memory-tour-node small { font-size:.72rem; overflow-wrap:anywhere; }
+.memory-tour-number { font:800 .78rem var(--font-mono,monospace); color:#80624c; }
+.memory-tour-node.is-visited { border-color:#76a997; background:#e1f3e8; }
+.memory-tour-node.is-current { color:#fff; border-color:#6f4e37; background:linear-gradient(135deg,#6f4e37,#493020); box-shadow:0 10px 22px rgba(111,78,55,.25); transform:translateY(-4px); }
+.memory-tour-node.is-current .memory-tour-number { color:#e6e0f0; }
+.memory-tour-detail { min-height:44px; margin:14px 0 0; font-size:.88rem; line-height:1.6; }
+@keyframes operation-pulse { 50% { box-shadow:0 0 0 6px rgba(111,78,55,.14); } }
+@media(max-width:800px) { .memory-tour-track { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:480px) { .memory-tour-track { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { .operation-phase,.memory-tour-node { transition:none!important; transform:none!important; } .operation-phase.is-active .operation-circle { animation:none!important; } }
+@media print { #operation-journey,.memory-tour-actions { display:none!important; } }
