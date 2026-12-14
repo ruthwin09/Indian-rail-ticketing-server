@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { animateOperation } from "./motion.js";
 
 const STEPS = [
   { id: 1, label: "1. Search Trains" },
@@ -206,25 +207,30 @@ function renderStep1() {
 }
 
 async function loadTrains() {
+  const finish = animateOperation("Searching train services", ["Query timetable", "Read available trains", "Update results"]);
   try {
     const res = await api.searchTrains(state.search);
+    finish(true, "Train search results received.");
     state.trains = res.trains || [];
     if (res.coa_telemetry) onTelemetryCb(res.coa_telemetry);
     renderStepper();
     renderStep1();
   } catch (err) {
+    finish(false, "Train search failed.");
     onErrorCb(err.message);
   }
 }
 
 /* ---------------- STEP 2: PICK SEATS ---------------- */
 async function openSeatMap() {
+  const finish = animateOperation("Opening coach seat map", ["Request berth inventory", "Check seat availability", "Display coach layout"]);
   try {
     const res = await api.getSeatMap(
       state.selectedTrain.train_no,
       state.search.journey_date,
       state.selectedClass
     );
+    finish(true, "Seat availability confirmed.");
     state.seatMap = res;
     state.activeCoach = res.coaches[0]?.coach || null;
     state.step = 2;
@@ -233,6 +239,7 @@ async function openSeatMap() {
     renderStepper();
     renderStep2();
   } catch (err) {
+    finish(false, "Could not load seat map.");
     onErrorCb(err.message);
   }
 }
@@ -368,6 +375,7 @@ function renderStep2() {
 
   document.getElementById("btn-lock-seats").addEventListener("click", async () => {
     if (!state.selectedSeats.length) return;
+    const finish = animateOperation("Reserving selected berths", ["Submit seat selection", "Verify berth availability", "Create temporary seat hold"]);
     try {
       const res = await api.holdSeats({
         train_no: state.selectedTrain.train_no,
@@ -375,6 +383,7 @@ function renderStep2() {
         class_code: state.selectedClass,
         seats: state.selectedSeats.map((s) => ({ coach: s.coach, berth_no: s.berth_no })),
       });
+      finish(true, "Your seats are now held temporarily.");
       state.hold = res;
       if (res.coa_telemetry) onTelemetryCb(res.coa_telemetry);
       state.passengers = state.selectedSeats.map((s, i) => ({
@@ -391,6 +400,7 @@ function renderStep2() {
       renderStep3Checkout();
       startHoldTimer();
     } catch (err) {
+      finish(false, "Seat hold failed.");
       onErrorCb(err.message);
       await openSeatMap();
     }
@@ -627,6 +637,7 @@ function renderStep3Checkout() {
     const btn = document.getElementById("btn-pay-now");
     btn.disabled = true;
     btn.textContent = "Processing Payment...";
+    const finish = animateOperation("Issuing your railway ticket", ["Validate seat hold", "Submit payment", "Confirm booking and generate PNR"]);
 
     try {
       // Refresh hold transparently if expired
@@ -659,6 +670,7 @@ function renderStep3Checkout() {
         insurance_opted: true,
         simulate_gateway_failure: false,
       });
+      finish(true, "Booking confirmed. Your PNR is ready.");
       stopHoldTimer();
       state.hold = null;
       state.confirmedTicket = ticket;
@@ -667,6 +679,7 @@ function renderStep3Checkout() {
       renderStepper();
       renderStep4Ticket();
     } catch (err) {
+      finish(false, "Payment or booking could not be completed.");
       btn.disabled = false;
       btn.textContent = `Pay ${money(q?.total_payable)} via ${m} & Issue Ticket`;
       inlineStatus.textContent = err.message;
