@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { mountMemoryWalkthrough } from "./motion.js";
 import {
   renderPipelineDiagram,
   renderSweepChart,
@@ -255,6 +256,7 @@ async function runFullSimulation() {
     const sim = await api.runSimulation(cfg);
     renderKPIs(sim);
     renderPipelineDiagram(document.getElementById("pipeline-diagram"), sim);
+    mountMemoryWalkthrough(document.getElementById("memory-walkthrough"), sim);
     renderThreeCsChart(document.getElementById("three-cs-chart"), sim.cache);
     renderIOSummary(sim.io_dma);
     renderSimpleFare(sim.ieee754_fee);
