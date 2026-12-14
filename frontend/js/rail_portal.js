@@ -690,10 +690,10 @@ export function buildETicketHtml(ticketData, allowPrint = true) {
 
   return `
     <div class="eticket-card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid rgba(111,78,55,0.2); padding-bottom:12px; margin-bottom:14px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid rgba(35, 71, 198,0.2); padding-bottom:12px; margin-bottom:14px;">
         <div>
           <div style="font-size:0.74rem; font-weight:800; color:var(--mocha); text-transform:uppercase;">RailMitra E-Ticket / Receipt</div>
-          <div style="font-size:.75rem;color:#6b1e18;font-weight:800;">DEMO ONLY · NOT VALID FOR TRAVEL · NO REAL PAYMENT</div>
+          <div style="font-size:.75rem;color:#8E1F19;font-weight:800;">DEMO ONLY · NOT VALID FOR TRAVEL · NO REAL PAYMENT</div>
           <div style="font-size:1.3rem; font-weight:800;" class="mono">PNR: ${b.pnr}</div>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
@@ -747,7 +747,7 @@ function renderStep4Ticket() {
   const stage = document.getElementById("portal-stage");
   stage.innerHTML = `
     <section class="glass-panel section-card">
-      <div role="status" style="padding:18px;margin-bottom:16px;background:#e1f3e8;border:1px solid #76a997;border-radius:14px;color:#205747;"><strong style="font-size:1.2rem;">✓ Simulated payment successful</strong><div>Your demo booking is confirmed. Your ticket receipt is ready below. No money was transferred.</div></div>
+      <div role="status" style="padding:18px;margin-bottom:16px;background:#e1f3e8;border:1px solid #4FB394;border-radius:14px;color:#0A6A50;"><strong style="font-size:1.2rem;">✓ Simulated payment successful</strong><div>Your demo booking is confirmed. Your ticket receipt is ready below. No money was transferred.</div></div>
       ${buildETicketHtml(state.confirmedTicket, true)}
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-top:16px;" class="no-print">
         <button id="btn-book-another" class="btn-primary">Book Another Ticket</button>
