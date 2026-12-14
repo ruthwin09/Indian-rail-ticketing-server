@@ -7,6 +7,10 @@ An interactive, full-stack Computer Organization & Architecture (COA) simulation
 
 ---
 
+## Visual learning enhancements
+
+The booking interface now uses a **state-driven operation journey** during train searches, coach inventory retrieval, seat holds, and booking/payment submission. Each animation indicates the current request and stops only when its API call succeeds or fails; it does not simulate successful payments. The COA simulator includes an **interactive five-stage memory walkthrough** (CPU → TLB → L1 → L2 → memory/DMA) with stage explanations derived from the actual simulation output. Click any stage to inspect it, or use Replay / Pause. The animations use plain CSS and JavaScript and respect your operating system’s **reduced-motion** preference. No backend endpoint or dependency was added.
+
 ## Features Implemented
 
 | Module | Path | Capabilities |
