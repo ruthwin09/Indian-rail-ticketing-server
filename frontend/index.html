@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/css/glass.css" />
+  <link rel="stylesheet" href="/static/css/motion.css" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -50,6 +51,7 @@
     <!-- TAB 1: BOOK TICKETS (SIMPLE 4-STEP FLOW) -->
     <main id="tab-portal" class="tab-view active">
       <div id="portal-stepper" class="stepper-bar"></div>
+      <div id="operation-journey" hidden aria-label="Current booking operation"></div>
       <div id="portal-stage"></div>
     </main>
 
@@ -177,6 +179,7 @@
           <span id="workload-pill" class="badge-pill">Peak Tatkal</span>
         </div>
         <div id="pipeline-diagram" class="chart-box"></div>
+        <div id="memory-walkthrough"></div>
       </section>
 
       <!-- Sweep Graph + 3Cs Miss Breakdown -->
