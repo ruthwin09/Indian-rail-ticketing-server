@@ -162,29 +162,38 @@ function renderIOSummary(ioRes) {
       <strong>DMA saves ${ioRes.summary.max_cpu_cycles_saved_by_dma.toLocaleString()} CPU cycles</strong>
       <span class="section-sub"> (${ioRes.summary.speedup_vs_pio}x faster CPU efficiency than Programmed I/O for a 4 KB ticket/seat-map write)</span>
     </div>
-    <div style="display:flex; flex-direction:column; gap:10px;">
+    <div class="io-modes">
       ${ioRes.modes
         .map((m) => {
           const widthPct = ((m.total_transfer_cycles / maxCyc) * 100).toFixed(1);
           const segs = m.timeline
             .map((t) => {
               const p = ((t.cycles / m.total_transfer_cycles) * 100).toFixed(1);
-              const pctNum = Number(p);
-              const labelText = pctNum >= 24 ? t.phase : pctNum >= 12 ? t.phase.split(" ")[0] : "";
-              return `<div class="tl-seg actor-${t.actor}" style="width:${p}%" title="${t.phase}: ${t.cycles} cyc">${labelText}</div>`;
+              return `<div class="tl-seg actor-${t.actor}" style="width:${p}%" title="${t.phase}: ${t.cycles} cyc"><span>${t.phase}</span></div>`;
             })
             .join("");
+          const legend = m.timeline
+            .map((t) => `<span class="tl-key"><i class="actor-${t.actor}"></i>${t.phase} <b class="mono">${t.cycles.toLocaleString()}</b></span>`)
+            .join("");
           return `
-            <div>
-              <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px;">
+            <div class="io-mode">
+              <div class="io-mode-head">
                 <strong>${m.label}</strong>
-                <span class="mono">CPU Busy: ${m.cpu_busy_cycles} cyc</span>
+                <span class="mono">CPU busy: ${m.cpu_busy_cycles.toLocaleString()} cyc</span>
               </div>
-              <div class="timeline-bar" style="width:${widthPct}%; min-width:100px;">${segs}</div>
+              <div class="timeline-bar" style="width:${widthPct}%;">${segs}</div>
+              <div class="tl-legend">${legend}</div>
             </div>`;
         })
         .join("")}
     </div>`;
+  // Show a phase name inside its segment only when the whole name fits; the legend always has it.
+  requestAnimationFrame(() => {
+    document.querySelectorAll("#io-comparison-output .tl-seg").forEach((seg) => {
+      const label = seg.firstElementChild;
+      seg.classList.toggle("fits", label.scrollWidth + 12 <= seg.clientWidth);
+    });
+  });
 }
 
 function renderSimpleFare(res) {

@@ -6,9 +6,9 @@
   <title>RailMitra — Smart Railway Ticketing &amp; COA Simulator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/glass.css" />
-  <link rel="stylesheet" href="/static/css/motion.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/glass.css?v=4" />
+  <link rel="stylesheet" href="/static/css/motion.css?v=4" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -64,7 +64,7 @@
             <span class="section-sub">Check any 10-digit PNR, print your E-Ticket, or cancel for an instant refund</span>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <input id="pnr-search-input" type="text" placeholder="Enter 10-digit PNR" style="padding:8px 12px; border-radius:10px; border:1px solid rgba(111,78,55,0.28); background:rgba(255,255,255,0.75); font-family:var(--font-mono); font-weight:700;" />
+            <input id="pnr-search-input" class="pnr-input" type="text" inputmode="numeric" placeholder="Enter 10-digit PNR" aria-label="PNR number" />
             <button id="btn-pnr-lookup" class="btn-primary">Check PNR</button>
             <button id="btn-refresh-bookings" class="btn-secondary">Refresh</button>
           </div>
@@ -301,8 +301,8 @@
           </div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;" id="artifact-tabs"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span id="artifact-meta" class="section-sub mono"></span>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <span id="artifact-meta" class="section-sub mono" style="min-width:0; overflow-wrap:anywhere;"></span>
           <div style="display:flex; gap:8px;">
             <button id="btn-copy-artifact" class="btn-secondary">Copy Code</button>
             <button id="btn-dl-artifact" class="btn-secondary">Download</button>
@@ -313,6 +313,6 @@
     </main>
   </div>
 
-  <script type="module" src="/static/js/app.js"></script>
+  <script type="module" src="/static/js/app.js?v=4"></script>
 </body>
 </html>
